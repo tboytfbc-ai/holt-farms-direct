@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Holt Farms | Missouri Beef Packages</title>
+    <meta
+      name="description"
+      content="Family-raised Missouri beef from Holt Farms in Laclede County near Richland. Grass raised, grain finished packages sold and delivered by Holt Farms Direct."
+    />
+    <meta name="theme-color" content="#2C4428" />
+    <link rel="canonical" href="https://holtfarmsdirect.com/" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/images/Holt-Farms-HF-Mark.png" />
+    <link rel="apple-touch-icon" href="/images/Holt-Farms-HF-Mark.png" />
+    <meta property="og:title" content="Holt Farms | Missouri Beef Packages" />
+    <meta
+      property="og:description"
+      content="Missouri beef. From our pasture to your freezer. Family owned and operated in Central Missouri."
+    />
+    <meta property="og:image" content="https://holtfarmsdirect.com/images/angus-pasture.webp" />
+    <meta property="og:url" content="https://holtfarmsdirect.com/" />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Static Netlify Forms stub so build-time detection registers every field. -->
+    <form
+      name="holt-farms-inquiry"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      hidden
+    >
+      <input type="hidden" name="form-name" value="holt-farms-inquiry" />
+      <input type="hidden" name="subject" value="Holt Farms package request from %{formName}" />
+      <input name="bot-field" />
+      <input name="name" type="text" />
+      <input name="email" type="email" />
+      <input name="phone" type="tel" />
+      <input name="zip" type="text" />
+      <select name="package">
+        <option value="Quarter">Quarter</option>
+        <option value="Half">Half</option>
+        <option value="Three-Quarter">Three-Quarter</option>
+        <option value="Whole">Whole</option>
+        <option value="Already-Cut Availability List">Already-Cut Availability List</option>
+      </select>
+      <select name="handoff">
+        <option value="Scheduled Delivery">Scheduled Delivery</option>
+        <option value="Pickup near Richland, MO">Pickup near Richland, MO</option>
+      </select>
+      <input name="freezer-addon" type="checkbox" value="yes" />
+      <textarea name="notes"></textarea>
+      <input name="estimated-beef" type="text" />
+      <input name="estimated-freezer" type="text" />
+      <input name="estimated-subtotal" type="text" />
+    </form>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
