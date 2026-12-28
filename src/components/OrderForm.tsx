@@ -22,10 +22,6 @@ type OrderFormProps = {
 
 type SubmitState = "idle" | "submitting" | "success" | "error";
 
-function encodeForm(form: HTMLFormElement): string {
-  return new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
-}
-
 export function OrderForm({
   packageChoice,
   handoff,
@@ -54,43 +50,29 @@ export function OrderForm({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
+    const formData = new FormData(form);
+    const botField = String(formData.get("bot-field") ?? "");
+
+    if (botField !== "") {
+      setStatus("success");
+      form.reset();
+      return;
+    }
+
     setStatus("submitting");
 
-    const body = encodeForm(form);
-    const relayUrl = import.meta.env.VITE_EMAIL_RELAY_URL;
+    const relayUrl =
+      import.meta.env.VITE_EMAIL_RELAY_URL ||
+      "https://script.google.com/macros/s/AKfycbzakW7d4cCia25nhYPIAPNmhFduf5LA15vm1-cJxwzT30aKthbzubWLvrMoZKiSIzzD/exec";
+    const payload = Object.fromEntries(formData.entries());
 
     try {
-      const endpoints =
-        window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-          ? ["/__forms.html", "/"]
-          : ["/", "/__forms.html"];
-
-      let submitted = false;
-      for (const endpoint of endpoints) {
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body,
-        });
-        if (response.ok) {
-          submitted = true;
-          break;
-        }
-      }
-
-      if (!submitted) {
-        throw new Error("Form submission failed");
-      }
-
-      if (relayUrl) {
-        const payload = Object.fromEntries(new FormData(form).entries());
-        await fetch(relayUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-      }
-
+      await fetch(relayUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+      });
       setStatus("success");
       form.reset();
     } catch {
@@ -134,12 +116,9 @@ export function OrderForm({
           <form
             name="holt-farms-inquiry"
             method="POST"
-            data-netlify="true"
-            netlify-honeypot="bot-field"
             className="mt-8 space-y-4 rounded-[1.6rem] border border-stone bg-white p-5 sm:p-6"
             onSubmit={handleSubmit}
           >
-            <input type="hidden" name="form-name" value="holt-farms-inquiry" />
             <input type="hidden" name="subject" value="Holt Farms package request from %{formName}" />
             <input type="hidden" name="estimated-beef" value={beefPrice !== null ? formatMoney(beefPrice) : ""} />
             <input
