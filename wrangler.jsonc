@@ -1,0 +1,14 @@
+{
+  "name": "holt-farms-direct",
+  "pages_build_output_dir": "dist",
+  "compatibility_date": "2026-12-29",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "holt-farms-direct",
+      "database_id": "7d7826db-9f4b-4389-85d4-fd253b6e9e95",
+      "preview_database_id": "7d7826db-9f4b-4389-85d4-fd253b6e9e95",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

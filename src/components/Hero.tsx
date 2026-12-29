@@ -19,8 +19,8 @@ export function Hero({ onRequestPackage }: HeroProps) {
             <button type="button" className="btn light" onClick={onRequestPackage}>
               Request a Package
             </button>
-            <a className="hero-link" href="#packages">
-              See packages
+            <a className="hero-link" href="#shop">
+              See the shop
             </a>
           </div>
         </div>
@@ -33,10 +33,10 @@ export function Hero({ onRequestPackage }: HeroProps) {
           <IconShieldCheck size={20} /> No added growth hormones
         </span>
         <span>
-          <IconTruck size={20} /> Scheduled delivery included
+          <IconTruck size={20} /> Delivery for a flat $250
         </span>
         <span>
-          <IconPackageCheck size={20} /> Save up to $500 with pickup
+          <IconPackageCheck size={20} /> Pickup at the farm
         </span>
       </div>
     </>

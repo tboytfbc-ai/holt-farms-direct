@@ -3,12 +3,12 @@ import { IconBeef, IconPackageCheck, IconTruck } from "./Icons";
 const STEPS = [
   {
     title: "Choose a package",
-    body: "Pick your standard package size and choose pickup or delivery.",
+    body: "Choose everyday boxes, a bulk share, or cuts by the pound, then pick pickup or delivery.",
     icon: IconBeef,
   },
   {
     title: "Confirm your order",
-    body: "Holt Farms Direct confirms the available assortment, your total and handoff date before you pay.",
+    body: "Pay boxes and cuts in full, or a share deposit, then we confirm availability, total, and handoff.",
     icon: IconPackageCheck,
   },
   {
