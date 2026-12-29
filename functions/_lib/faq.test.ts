@@ -16,6 +16,18 @@ describe("FAQ catalog copy", () => {
     assert.doesNotMatch(quarter.answer, /14 lb stew beef/);
   });
 
+  it("keeps fallback freezer prices aligned with the live catalog", () => {
+    assert.deepEqual(
+      DEFAULT_CATALOG.freezers.map((freezer) => [freezer.sizeCuFt, freezer.price, freezer.status]),
+      [
+        [5, 249, "available"],
+        [10, 379, "available"],
+        [15, 679, "available"],
+        [20, 849, "available"],
+      ],
+    );
+  });
+
   it("says priced freezers come with the beef and omits quote wording when every price is set", () => {
     const faqs = faqsFromCatalog(DEFAULT_CATALOG);
     const freezer = faqs.find((item) => item.question === "Can I add a freezer?");

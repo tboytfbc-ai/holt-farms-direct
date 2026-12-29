@@ -243,10 +243,10 @@ export const DEFAULT_CATALOG: Catalog = {
     { id: "filet-mignon", name: "Filet mignon", pricePerLb: 34.99, status: "available", sortOrder: 110 },
   ],
   freezers: [
-    { id: "freezer-quarter", shareId: "quarter", name: "Quarter freezer", sizeCuFt: 5, price: 269, status: "available" },
-    { id: "freezer-half", shareId: "half", name: "Half freezer", sizeCuFt: 10, price: 449, status: "available" },
-    { id: "freezer-three-quarter", shareId: "three-quarter", name: "Three-quarter freezer", sizeCuFt: 15, price: 749, status: "available" },
-    { id: "freezer-whole", shareId: "whole", name: "Whole freezer", sizeCuFt: 20, price: 1049, status: "available" },
+    { id: "freezer-quarter", shareId: "quarter", name: "Quarter freezer", sizeCuFt: 5, price: 249, status: "available" },
+    { id: "freezer-half", shareId: "half", name: "Half freezer", sizeCuFt: 10, price: 379, status: "available" },
+    { id: "freezer-three-quarter", shareId: "three-quarter", name: "Three-quarter freezer", sizeCuFt: 15, price: 679, status: "available" },
+    { id: "freezer-whole", shareId: "whole", name: "Whole freezer", sizeCuFt: 20, price: 849, status: "available" },
   ],
 };
 
