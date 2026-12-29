@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { isOrderable, type CatalogCut, type CatalogProduct } from "../../shared/catalog";
-import { quoteOrder, type OrderQuote } from "../../shared/pricing";
+import { CUT_LIMIT_MESSAGE, MAX_BOX_QTY, MAX_CUT_LB, quoteOrder, type OrderQuote } from "../../shared/pricing";
 import type { PublicCatalog } from "../catalogClient";
 import { CONTACT_EMAIL, CONTACT_PHONE, type Handoff } from "../data";
 import { formatMoney } from "../money";
@@ -13,6 +13,7 @@ type OrderFormProps = {
   freezerAddon: boolean;
   onQuantityChange: (id: string, qty: number) => void;
   onCutChange: (id: string, lb: number) => void;
+  onRemoveCut: (id: string) => void;
   onHandoffChange: (handoff: Handoff) => void;
   onFreezerAddonChange: (value: boolean) => void;
 };
@@ -27,6 +28,7 @@ export function OrderForm({
   freezerAddon,
   onQuantityChange,
   onCutChange,
+  onRemoveCut,
   onHandoffChange,
   onFreezerAddonChange,
 }: OrderFormProps) {
@@ -179,6 +181,7 @@ export function OrderForm({
                 <input
                   type="number"
                   min="0"
+                  max={product.kind === "box" ? MAX_BOX_QTY : undefined}
                   step="1"
                   disabled={!isOrderable(product.status, product.inventory)}
                   value={quantities[product.id] ?? 0}
@@ -187,22 +190,44 @@ export function OrderForm({
               </label>
             ))}
             <h3>Cuts by the pound</h3>
-            {catalog.cuts.map((cut: CatalogCut) => (
-              <label key={cut.id} className="cart-line">
-                <span>
-                  {cut.name}
-                  {!isOrderable(cut.status) ? " · Sold out" : ""}
-                </span>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.5"
-                  disabled={!isOrderable(cut.status)}
-                  value={cutPounds[cut.id] ?? 0}
-                  onChange={(event) => onCutChange(cut.id, Number(event.target.value))}
-                />
-              </label>
-            ))}
+            {catalog.cuts
+              .filter((cut: CatalogCut) => (cutPounds[cut.id] ?? 0) > 0)
+              .map((cut: CatalogCut) => (
+                <div key={cut.id} className="cart-line cut-order-line">
+                  <span>
+                    {cut.name}
+                    {!isOrderable(cut.status) ? " · Sold out" : ""}
+                  </span>
+                  <input
+                    type="number"
+                    min="1"
+                    max={MAX_CUT_LB}
+                    step="1"
+                    inputMode="numeric"
+                    disabled={!isOrderable(cut.status)}
+                    value={cutPounds[cut.id] ?? 1}
+                    onChange={(event) => {
+                      const lb = Number(event.target.value);
+                      if (!Number.isInteger(lb) || lb < 1) return;
+                      onCutChange(cut.id, Math.min(MAX_CUT_LB, lb));
+                    }}
+                    aria-label={`${cut.name} pounds`}
+                  />
+                  <button type="button" className="btn outline" onClick={() => onRemoveCut(cut.id)}>
+                    Remove
+                  </button>
+                </div>
+              ))}
+            {catalog.cuts.some((cut) => (cutPounds[cut.id] ?? 0) > 0) ? (
+              <p className="cut-weight-note">Sold by the pound. Final weight may vary slightly.</p>
+            ) : (
+              <p className="fine">No cuts in this order yet.</p>
+            )}
+            {Object.values(cutPounds).some((lb) => lb > MAX_CUT_LB) ? (
+              <p className="form-error" role="alert">
+                {CUT_LIMIT_MESSAGE}
+              </p>
+            ) : null}
           </div>
 
           <fieldset className="handoff-choices">
@@ -272,6 +297,18 @@ export function OrderForm({
                   <dd>{formatMoney(line.lineTotal)}</dd>
                 </div>
               ))}
+              {quote.lines.some((line) => line.kind === "cut") ? (
+                <div className="cut-total-row">
+                  <dt>Cuts</dt>
+                  <dd>
+                    {formatMoney(
+                      quote.lines
+                        .filter((line) => line.kind === "cut")
+                        .reduce((sum, line) => sum + line.lineTotal, 0),
+                    )}
+                  </dd>
+                </div>
+              ) : null}
               <div>
                 <dt>Delivery</dt>
                 <dd>{handoff === "delivery" ? `${formatMoney(quote.deliveryFee)} at handoff` : "Farm pickup"}</dd>
@@ -298,6 +335,9 @@ export function OrderForm({
           ) : (
             <p>Add a box, share, or cut to see the estimate.</p>
           )}
+          {quote?.lines.some((line) => line.kind === "cut") ? (
+            <p className="cut-weight-note">Sold by the pound. Final weight may vary slightly.</p>
+          ) : null}
           <p>
             Deposits reserve your share and are refundable until your processing date is scheduled.
             Cuts are sold by the pound; final weight can vary slightly and adjustments are settled at

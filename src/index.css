@@ -19,6 +19,10 @@ html {
   scroll-padding-top: 100px;
 }
 
+html:has(.order-bar) {
+  scroll-padding-bottom: 120px;
+}
+
 body {
   background: var(--cream);
   color: var(--ink);
@@ -1516,12 +1520,72 @@ footer {
 .cut-card,
 .cart-line {
   display: grid;
-  grid-template-columns: 1fr auto 90px;
+  grid-template-columns: 1fr auto minmax(220px, auto);
   gap: 12px;
   align-items: center;
   background: var(--paper);
   border: 1px solid var(--line);
   padding: 12px 14px;
+}
+
+.cut-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cut-actions input,
+.cut-order-line input {
+  width: 96px;
+}
+
+.cut-in-order,
+.cut-feedback,
+.cut-weight-note {
+  display: block;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.cut-error {
+  color: #8a3328;
+}
+
+.cut-card .cut-feedback,
+.cut-card .cut-error {
+  grid-column: 1 / -1;
+}
+
+
+.order-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 12px max(16px, 50vw - 565px);
+  background: var(--deep);
+  color: #fff8e9;
+  box-shadow: 0 -8px 24px rgba(25, 43, 29, 0.18);
+}
+
+.order-bar span {
+  display: block;
+  color: #e8e9df;
+  font-size: 14px;
+}
+
+body:has(.order-bar) {
+  padding-bottom: 140px;
+}
+
+.cart-line.cut-order-line {
+  grid-template-columns: 1fr 96px auto;
 }
 
 .cut-card em {
@@ -1585,8 +1649,21 @@ footer {
     grid-template-columns: 1fr;
   }
 
-  .cut-card {
+  .cut-card,
+  .cut-order-line {
     grid-template-columns: 1fr;
+  }
+
+  .cut-actions {
+    width: 100%;
+  }
+
+  .cut-actions .btn {
+    flex: 1;
+  }
+
+  .order-bar {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
   }
 }
 

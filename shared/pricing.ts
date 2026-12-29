@@ -3,7 +3,7 @@ import {
   type Catalog,
   type CatalogFreezer,
   type CatalogProduct,
-} from "./catalog";
+} from "./catalog.ts";
 
 export type CartProductLine = { id: string; qty: number };
 export type CartCutLine = { id: string; lb: number };
@@ -39,6 +39,14 @@ export type OrderQuote = {
   hasShare: boolean;
 };
 
+export const MAX_CUT_LB = 200;
+export const MAX_BOX_QTY = 10;
+
+export const CUT_LIMIT_MESSAGE =
+  "Each cut is limited to 200 lb. For larger amounts, choose a bulk share instead.";
+export const CUT_WHOLE_POUND_MESSAGE = "Enter whole pounds, at least 1 lb per cut.";
+export const BOX_LIMIT_MESSAGE = "Each box is limited to 10.";
+
 export function shareDeposit(product: CatalogProduct): number {
   if (product.kind !== "share") return 0;
   if (product.depositAmount !== null && Number.isFinite(product.depositAmount)) {
@@ -59,6 +67,9 @@ export function quoteOrder(catalog: Catalog, cart: CartInput): OrderQuote {
     }
     const qty = Math.max(0, Math.floor(item.qty));
     if (qty < 1) continue;
+    if (product.kind === "box" && qty > MAX_BOX_QTY) {
+      throw new Error(BOX_LIMIT_MESSAGE);
+    }
     const lineTotal = product.price * qty;
     const deposit = product.kind === "share" ? shareDeposit(product) * qty : lineTotal;
     lines.push({
@@ -77,8 +88,14 @@ export function quoteOrder(catalog: Catalog, cart: CartInput): OrderQuote {
     const cut = catalog.cuts.find((entry) => entry.id === item.id);
     if (!cut) throw new Error(`Unknown cut: ${item.id}`);
     if (!isOrderable(cut.status)) throw new Error(`${cut.name} is sold out.`);
-    const lb = Math.round(item.lb * 100) / 100;
-    if (lb <= 0) continue;
+    const lb = Number(item.lb);
+    if (!Number.isFinite(lb) || lb <= 0) continue;
+    if (!Number.isInteger(lb) || lb < 1) {
+      throw new Error(CUT_WHOLE_POUND_MESSAGE);
+    }
+    if (lb > MAX_CUT_LB) {
+      throw new Error(CUT_LIMIT_MESSAGE);
+    }
     const lineTotal = Math.round(cut.pricePerLb * lb * 100) / 100;
     lines.push({
       id: cut.id,
