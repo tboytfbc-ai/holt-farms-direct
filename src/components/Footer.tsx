@@ -21,8 +21,10 @@ export function Footer() {
           </a>
         </div>
         <div className="footer-links">
-          <a href="#packages">Packages</a>
-          <a href="#freezer-addon">Freezer Add-On</a>
+          <a href="#shop">Shop</a>
+          <a href="#shares">Shares</a>
+          <a href="#cuts">Cuts</a>
+          <a href="#freezer-addon">Freezer</a>
           <a href="#how-it-works">How It Works</a>
           <a href="#our-family">Our Family</a>
           <a href="#faq">FAQ</a>

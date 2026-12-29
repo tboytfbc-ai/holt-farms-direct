@@ -1,6 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { AdminApp } from "./admin/AdminApp";
+import { OrderResult } from "./components/OrderResult";
 import "./index.css";
 
 const root = document.getElementById("root");
@@ -9,8 +11,18 @@ if (!root) {
   throw new Error("Root element #root was not found.");
 }
 
+const path = window.location.pathname.replace(/\/$/, "") || "/";
+
 createRoot(root).render(
   <StrictMode>
-    <App />
+    {path === "/admin" ? (
+      <AdminApp />
+    ) : path === "/order/success" ? (
+      <OrderResult kind="success" />
+    ) : path === "/order/cancel" ? (
+      <OrderResult kind="cancel" />
+    ) : (
+      <App />
+    )}
   </StrictMode>,
 );

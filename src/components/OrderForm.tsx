@@ -1,22 +1,18 @@
 import { useMemo, useState, type FormEvent } from "react";
-import {
-  CONTACT_EMAIL,
-  CONTACT_PHONE,
-  DELIVERY_FEE,
-  PACKAGES,
-  formatMoney,
-  formValueFromPackage,
-  getPackage,
-  packageFromFormValue,
-  type Handoff,
-  type PackageChoice,
-} from "../data";
+import { isOrderable, type CatalogCut, type CatalogProduct } from "../../shared/catalog";
+import { quoteOrder, type OrderQuote } from "../../shared/pricing";
+import type { PublicCatalog } from "../catalogClient";
+import { CONTACT_EMAIL, CONTACT_PHONE, type Handoff } from "../data";
+import { formatMoney } from "../money";
 
 type OrderFormProps = {
-  packageChoice: PackageChoice | "";
+  catalog: PublicCatalog;
+  quantities: Record<string, number>;
+  cutPounds: Record<string, number>;
   handoff: Handoff;
   freezerAddon: boolean;
-  onPackageChoiceChange: (choice: PackageChoice | "") => void;
+  onQuantityChange: (id: string, qty: number) => void;
+  onCutChange: (id: string, lb: number) => void;
   onHandoffChange: (handoff: Handoff) => void;
   onFreezerAddonChange: (value: boolean) => void;
 };
@@ -24,56 +20,97 @@ type OrderFormProps = {
 type SubmitState = "idle" | "submitting" | "success" | "error";
 
 export function OrderForm({
-  packageChoice,
+  catalog,
+  quantities,
+  cutPounds,
   handoff,
   freezerAddon,
-  onPackageChoiceChange,
+  onQuantityChange,
+  onCutChange,
   onHandoffChange,
   onFreezerAddonChange,
 }: OrderFormProps) {
   const [status, setStatus] = useState<SubmitState>("idle");
-  const selectedPackage = packageChoice && packageChoice !== "availability" ? getPackage(packageChoice) : null;
-  const beefPrice = selectedPackage ? selectedPackage.price : null;
-  const deliveryFee = selectedPackage && handoff === "delivery" ? DELIVERY_FEE : 0;
-  const freezerPrice = selectedPackage && freezerAddon ? selectedPackage.freezerPrice : 0;
-  const combined = beefPrice !== null ? beefPrice + deliveryFee + freezerPrice : null;
+  const [error, setError] = useState("");
+  const [confirmation, setConfirmation] = useState("");
 
-  const estimateNote = useMemo(() => {
-    if (packageChoice === "availability") {
-      return "We’ll email the cut list, weight, price and dates for any already-cut package before you decide.";
-    }
-    return "Requesting a package is free. Applicable tax is extra. We’ll confirm availability, exact freezer model, total, and handoff date before you pay.";
-  }, [packageChoice]);
+  const cart = useMemo(
+    () => ({
+      products: Object.entries(quantities)
+        .filter(([, qty]) => qty > 0)
+        .map(([id, qty]) => ({ id, qty })),
+      cuts: Object.entries(cutPounds)
+        .filter(([, lb]) => lb > 0)
+        .map(([id, lb]) => ({ id, lb })),
+      handoff,
+      freezer: freezerAddon,
+    }),
+    [quantities, cutPounds, handoff, freezerAddon],
+  );
+
+  let quote: OrderQuote | null = null;
+  let quoteError = "";
+  try {
+    if (cart.products.length || cart.cuts.length) quote = quoteOrder(catalog, cart);
+  } catch (err) {
+    quoteError = err instanceof Error ? err.message : "Check the items in your order.";
+  }
+
+  const hasShare = catalog.products.some(
+    (product) => product.kind === "share" && (quantities[product.id] ?? 0) > 0,
+  );
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const formData = new FormData(form);
-    const botField = String(formData.get("bot-field") ?? "");
-
-    if (botField !== "") {
+    if (String(formData.get("bot-field") ?? "") !== "") {
       setStatus("success");
-      form.reset();
+      return;
+    }
+    if (!quote) {
+      setError(quoteError || "Add at least one box, share, or cut.");
+      setStatus("error");
       return;
     }
 
     setStatus("submitting");
-
-    const relayUrl =
-      import.meta.env.VITE_EMAIL_RELAY_URL ||
-      "https://script.google.com/macros/s/AKfycbzakW7d4cCia25nhYPIAPNmhFduf5LA15vm1-cJxwzT30aKthbzubWLvrMoZKiSIzzD/exec";
-    const payload = Object.fromEntries(formData.entries());
-
+    setError("");
     try {
-      await fetch(relayUrl, {
+      const response = await fetch("/api/orders", {
         method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: formData.get("name"),
+          email: formData.get("email"),
+          phone: formData.get("phone"),
+          zip: formData.get("zip"),
+          notes: formData.get("notes"),
+          handoff,
+          freezer: freezerAddon,
+          products: cart.products,
+          cuts: cart.cuts,
+          botField: formData.get("bot-field"),
+        }),
       });
+      const data = (await response.json()) as {
+        error?: string;
+        mode?: string;
+        checkoutUrl?: string;
+        message?: string;
+      };
+      if (!response.ok) throw new Error(data.error || "The order could not be sent.");
+      if (data.mode === "checkout" && data.checkoutUrl) {
+        window.location.href = data.checkoutUrl;
+        return;
+      }
+      setConfirmation(
+        data.message ||
+          "We’ll confirm availability, total, and handoff before any payment.",
+      );
       setStatus("success");
-      form.reset();
-    } catch {
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "The order could not be sent.");
       setStatus("error");
     }
   }
@@ -84,13 +121,9 @@ export function OrderForm({
         <div className="thanks-card">
           <p className="eyebrow">Request received</p>
           <h2>Thank you. We’ll be in touch.</h2>
+          <p>{confirmation || "We’ll confirm availability, total, and handoff before any payment."}</p>
           <p>
-            Requesting a package is free. We’ll confirm availability, exact freezer model if you
-            asked for one, total, and handoff date before you pay.
-          </p>
-          <p>
-            Questions?{" "}
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> · {CONTACT_PHONE}
+            Questions? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> · {CONTACT_PHONE}
           </p>
         </div>
       </section>
@@ -100,44 +133,22 @@ export function OrderForm({
   return (
     <section id="order" className="reserve-section">
       <div className="reserve-copy">
-        <span className="eyebrow gold">Request a package</span>
+        <span className="eyebrow gold">Your order</span>
         <h2>Tell us what fits your family.</h2>
         <p>
-          Requesting a package is free. We’ll confirm availability, total, and handoff before any
-          payment.
+          {catalog.paymentsEnabled
+            ? "Boxes and cuts are paid in full at checkout. Shares take a deposit. We’ll confirm availability, total, and handoff before the balance is due."
+            : "We’ll contact you to arrange payment. We’ll confirm availability, total, and handoff before any payment."}
         </p>
       </div>
 
       <div className="reserve-stack">
-        <form
-          name="holt-farms-inquiry"
-          method="POST"
-          className="reservation-form"
-          onSubmit={handleSubmit}
-        >
-          <input type="hidden" name="subject" value="Holt Farms package request from %{formName}" />
-          <input type="hidden" name="estimated-beef" value={beefPrice !== null ? formatMoney(beefPrice) : ""} />
-          <input
-            type="hidden"
-            name="estimated-delivery"
-            value={deliveryFee ? formatMoney(deliveryFee) : ""}
-          />
-          <input
-            type="hidden"
-            name="estimated-freezer"
-            value={freezerPrice ? formatMoney(freezerPrice) : ""}
-          />
-          <input
-            type="hidden"
-            name="estimated-subtotal"
-            value={combined !== null ? formatMoney(combined) : ""}
-          />
+        <form className="reservation-form" onSubmit={handleSubmit}>
           <p className="bot-field">
             <label>
               Don’t fill this out: <input name="bot-field" />
             </label>
           </p>
-
           <div className="form-row">
             <label>
               Full Name
@@ -153,34 +164,46 @@ export function OrderForm({
             </label>
             <label>
               ZIP Code
-              <input
-                required
-                name="zip"
-                type="text"
-                inputMode="numeric"
-                autoComplete="postal-code"
-                pattern="[0-9]{5}"
-              />
+              <input required name="zip" type="text" inputMode="numeric" autoComplete="postal-code" pattern="[0-9]{5}" />
             </label>
           </div>
 
-          <label>
-            Package Size
-            <select
-              required
-              name="package"
-              value={formValueFromPackage(packageChoice)}
-              onChange={(event) => onPackageChoiceChange(packageFromFormValue(event.target.value))}
-            >
-              <option value="">Choose a package</option>
-              {PACKAGES.map((pkg) => (
-                <option key={pkg.id} value={pkg.formValue}>
-                  {pkg.formValue}
-                </option>
-              ))}
-              <option value="Already-Cut Availability List">Already-Cut Availability List</option>
-            </select>
-          </label>
+          <div className="cart-lines">
+            <h3>Boxes and shares</h3>
+            {catalog.products.map((product: CatalogProduct) => (
+              <label key={product.id} className="cart-line">
+                <span>
+                  {product.name} · {product.weightLabel}
+                  {!isOrderable(product.status, product.inventory) ? " · Sold out" : ""}
+                </span>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  disabled={!isOrderable(product.status, product.inventory)}
+                  value={quantities[product.id] ?? 0}
+                  onChange={(event) => onQuantityChange(product.id, Number(event.target.value))}
+                />
+              </label>
+            ))}
+            <h3>Cuts by the pound</h3>
+            {catalog.cuts.map((cut: CatalogCut) => (
+              <label key={cut.id} className="cart-line">
+                <span>
+                  {cut.name}
+                  {!isOrderable(cut.status) ? " · Sold out" : ""}
+                </span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  disabled={!isOrderable(cut.status)}
+                  value={cutPounds[cut.id] ?? 0}
+                  onChange={(event) => onCutChange(cut.id, Number(event.target.value))}
+                />
+              </label>
+            ))}
+          </div>
 
           <fieldset className="handoff-choices">
             <legend>Handoff</legend>
@@ -189,17 +212,15 @@ export function OrderForm({
                 <input
                   type="radio"
                   name="handoff"
-                  value="Scheduled Delivery"
                   checked={handoff === "delivery"}
                   onChange={() => onHandoffChange("delivery")}
                 />
-                Scheduled Delivery
+                Delivery, flat {formatMoney(catalog.deliveryFee)} due at handoff
               </label>
               <label>
                 <input
                   type="radio"
                   name="handoff"
-                  value="Pickup near Richland, MO"
                   checked={handoff === "pickup"}
                   onChange={() => onHandoffChange("pickup")}
                 />
@@ -211,16 +232,11 @@ export function OrderForm({
           <label className="check">
             <input
               type="checkbox"
-              name="freezer-addon"
-              value="yes"
               checked={freezerAddon}
-              disabled={packageChoice === "availability"}
+              disabled={!hasShare}
               onChange={(event) => onFreezerAddonChange(event.target.checked)}
             />
-            <span>
-              Add a brand-new deep freezer sized for my order — we’ll confirm availability and exact
-              model before delivery
-            </span>
+            <span>Add a matching freezer to my order</span>
           </label>
 
           <label>
@@ -228,61 +244,65 @@ export function OrderForm({
             <textarea name="notes" rows={4} />
           </label>
 
-          {status === "error" ? (
+          {status === "error" || quoteError ? (
             <p className="form-error" role="alert">
-              We couldn’t send your request just now. Please email {CONTACT_EMAIL} or call{" "}
-              {CONTACT_PHONE}.
+              {error || quoteError}
             </p>
           ) : null}
 
           <button type="submit" className="btn full" disabled={status === "submitting"}>
-            {status === "submitting" ? "Sending…" : "Send package request"}
+            {status === "submitting"
+              ? "Sending…"
+              : catalog.paymentsEnabled
+                ? "Continue to checkout"
+                : "Send order request"}
           </button>
         </form>
 
         <aside className="order-summary">
           <h3>Estimated Order Summary</h3>
-          <dl>
-            <div>
-              <dt>Package</dt>
-              <dd data-summary-package>
-                {packageChoice === "availability"
-                  ? "Already-Cut Availability List"
-                  : selectedPackage
-                    ? `${selectedPackage.name} · ${selectedPackage.weightLabel}`
-                    : "Select a package"}
-              </dd>
-            </div>
-            <div>
-              <dt>Handoff</dt>
-              <dd>{handoff === "delivery" ? "Scheduled Delivery" : "Pickup near Richland, MO"}</dd>
-            </div>
-            <div>
-              <dt>Beef package</dt>
-              <dd data-summary-beef>{beefPrice !== null ? formatMoney(beefPrice) : "—"}</dd>
-            </div>
-            <div>
-              <dt>Delivery</dt>
-              <dd data-summary-delivery>
-                {selectedPackage
-                  ? handoff === "delivery"
-                    ? `+${formatMoney(DELIVERY_FEE)}`
-                    : "Farm pickup"
-                  : "—"}
-              </dd>
-            </div>
-            <div>
-              <dt>Deep freezer add-on</dt>
-              <dd data-summary-freezer>
-                {selectedPackage && freezerAddon ? `+${formatMoney(selectedPackage.freezerPrice)}` : "—"}
-              </dd>
-            </div>
-            <div className="total-row">
-              <dt>Estimated subtotal</dt>
-              <dd data-summary-total>{combined !== null ? formatMoney(combined) : "—"}</dd>
-            </div>
-          </dl>
-          <p>{estimateNote}</p>
+          {quote ? (
+            <dl>
+              {quote.lines.map((line) => (
+                <div key={`${line.kind}-${line.id}`}>
+                  <dt>
+                    {line.name}
+                    {line.kind === "cut" ? ` · ${line.qty} lb` : ` · ${line.qty}`}
+                  </dt>
+                  <dd>{formatMoney(line.lineTotal)}</dd>
+                </div>
+              ))}
+              <div>
+                <dt>Delivery</dt>
+                <dd>{handoff === "delivery" ? `${formatMoney(quote.deliveryFee)} at handoff` : "Farm pickup"}</dd>
+              </div>
+              <div>
+                <dt>Freezer</dt>
+                <dd>
+                  {quote.freezer
+                    ? quote.freezerQuote
+                      ? "Request a freezer quote"
+                      : formatMoney(quote.freezerPrice ?? 0)
+                    : "—"}
+                </dd>
+              </div>
+              <div>
+                <dt>Due at checkout</dt>
+                <dd data-checkout-due>{formatMoney(quote.checkoutDue)}</dd>
+              </div>
+              <div className="total-row">
+                <dt>Balance due at handoff</dt>
+                <dd data-balance-due>{formatMoney(quote.balanceDue)}</dd>
+              </div>
+            </dl>
+          ) : (
+            <p>Add a box, share, or cut to see the estimate.</p>
+          )}
+          <p>
+            Deposits reserve your share and are refundable until your processing date is scheduled.
+            Cuts are sold by the pound; final weight can vary slightly and adjustments are settled at
+            pickup.
+          </p>
         </aside>
       </div>
     </section>

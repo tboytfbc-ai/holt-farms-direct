@@ -1349,3 +1349,143 @@ footer {
 .header-cta-mobile {
   display: none;
 }
+
+.product-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  background: #efe8d8;
+}
+
+.shop-subhead {
+  color: var(--green);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.shop-block h3,
+.contents-list {
+  margin: 0;
+}
+
+.shop-block {
+  margin-top: 28px;
+}
+
+.shop-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.contents-list {
+  padding: 0 0 16px 18px;
+  color: var(--green);
+}
+
+.status-badge {
+  align-self: flex-start;
+  border-radius: 999px;
+  padding: 3px 9px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #e7efe3;
+  color: var(--green);
+}
+
+.status-sold_out {
+  background: #f3e4e1;
+  color: #8a3328;
+}
+
+.status-preorder {
+  background: #f6ecd8;
+  color: #7a5420;
+}
+
+.cuts-list {
+  display: grid;
+  gap: 10px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.cut-card,
+.cart-line {
+  display: grid;
+  grid-template-columns: 1fr auto 90px;
+  gap: 12px;
+  align-items: center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 12px 14px;
+}
+
+.cut-card em {
+  display: block;
+  color: var(--muted);
+  font-style: normal;
+}
+
+.cart-lines {
+  display: grid;
+  gap: 8px;
+}
+
+.cart-line {
+  grid-template-columns: 1fr 80px;
+}
+
+.admin-shell {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.admin-login,
+.admin-card,
+.admin-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-top,
+.admin-tabs,
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 14px;
+}
+
+.admin-card label,
+.admin-login label {
+  display: grid;
+  gap: 4px;
+}
+
+.admin-tabs button.active {
+  background: var(--green);
+  color: #fff;
+}
+
+@media (max-width: 900px) {
+  .shop-grid,
+  .share-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cut-card {
+    grid-template-columns: 1fr;
+  }
+}
+

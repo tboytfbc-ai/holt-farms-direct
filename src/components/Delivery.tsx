@@ -1,4 +1,5 @@
-import { DELIVERY_FEE, formatMoney } from "../data";
+import { DELIVERY_FEE } from "../../shared/catalog";
+import { formatMoney } from "../money";
 import { IconMapPin } from "./Icons";
 
 export function Delivery() {
@@ -9,8 +10,8 @@ export function Delivery() {
         <h2>We’ll bring it to you.</h2>
         <p>
           Scheduled delivery on approved Central Missouri routes is a flat {formatMoney(DELIVERY_FEE)},
-          no matter the package size. We group stops to keep trips efficient. Send your ZIP code and
-          we’ll check your address and timing.
+          collected with the balance at handoff. Everyday boxes can ride along on a bulk-share
+          delivery. Send your ZIP code and we’ll check your address and timing.
         </p>
       </div>
       <div className="delivery-card">

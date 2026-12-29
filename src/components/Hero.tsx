@@ -19,8 +19,8 @@ export function Hero({ onRequestPackage }: HeroProps) {
             <button type="button" className="btn light" onClick={onRequestPackage}>
               Request a Package
             </button>
-            <a className="hero-link" href="#packages">
-              See packages
+            <a className="hero-link" href="#shop">
+              See the shop
             </a>
           </div>
         </div>

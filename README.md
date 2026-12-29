@@ -1,38 +1,35 @@
 # Holt Farms Direct
 
-Production marketing site for **Holt Farms** / **Holt Farms Direct** (`holtfarmsdirect.com`).
+Production site for **Holt Farms** / **Holt Farms Direct** (`holtfarmsdirect.com`).
 
-Holt Farms is the family farm of Paul, Lindsay, and the boys in Laclede County near Richland, Missouri. Holt Farms Direct sells and fulfills the beef packages.
+Holt Farms is the family farm of Paul, Lindsay, and the boys in Laclede County near Richland, Missouri. Holt Farms Direct sells and fulfills the beef.
 
 ## Stack
 
 - Vite + React + TypeScript
-- Inquiry form posts to the Google Apps Script relay for `sales@holtfarmsdirect.com`
+- Cloudflare Pages Functions and D1
+- Stripe Checkout for card and US bank account payments
+- Order emails go through the Google Apps Script relay for `sales@holtfarmsdirect.com`
 - Static build: `npm run build` → publish `dist`
 
 ## Local development
 
 ```bash
 npm install
-npm run dev
+npx wrangler d1 migrations apply holt-farms-direct --local
+npm run build
+npx wrangler pages dev dist
 ```
+
+Copy `.dev.vars` locally with `ADMIN_PASSWORD` and `SESSION_SECRET`. Add `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` to test checkout. If the Stripe secret is missing, the order form falls back to a request and says payment will be arranged later.
+
+The public catalog reads `/api/catalog` and falls back to the bundled defaults if D1 is unavailable.
 
 ## Production build
 
 ```bash
 npm run build
-npm run preview
 ```
-
-The `dist/` folder is the static production output.
-
-## Deploy to Cloudflare Pages
-
-1. Create a Pages project from this repository.
-2. Confirm build settings: command `npm run build`, publish directory `dist`.
-3. Point `holtfarmsdirect.com` at the Pages project.
-
-The inquiry form posts to the default Google Apps Script relay. Set `VITE_EMAIL_RELAY_URL` only if you need to override that default relay URL.
 
 ## Contact
 
