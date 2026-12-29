@@ -1,7 +1,9 @@
-import { FAQS } from "../data";
+import type { Catalog } from "../../shared/catalog";
+import { faqsFromCatalog } from "../data";
 import { IconChevronDown } from "./Icons";
 
-export function Faq() {
+export function Faq({ catalog }: { catalog: Catalog }) {
+  const faqs = faqsFromCatalog(catalog);
   return (
     <section id="faq" className="section faq">
       <div className="section-head">
@@ -9,7 +11,7 @@ export function Faq() {
         <h2>Before you order</h2>
       </div>
       <div className="faq-list">
-        {FAQS.map((item, index) => (
+        {faqs.map((item, index) => (
           <details key={item.question} open={index === 0}>
             <summary>
               {item.question}

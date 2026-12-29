@@ -14,8 +14,11 @@ export function FreezerAddon({ shares, freezers }: FreezerAddonProps) {
           <span className="eyebrow">The Complete Freezer Package</span>
           <h2>Need a freezer with your share?</h2>
           <p>
-            A matching freezer is an optional add-on for bulk shares only. If a price is not set yet,
-            request a freezer quote with your order.
+            Matching freezers are an optional add-on for bulk shares. They are priced as listed and
+            come with the beef at no extra delivery charge.
+            {freezers.some((freezer) => freezer.price === null)
+              ? " If a price is blank, request a freezer quote with your order."
+              : ""}
           </p>
         </div>
         <div className="freezer-grid">
