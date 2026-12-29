@@ -1,47 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { normalizePhoto, type CatalogProduct } from "../../shared/catalog";
-
-type MixTone = "ground" | "steaks" | "roasts" | "stew" | "specialty";
-
-type MixPortion = {
-  key: string;
-  label: string;
-  lbs: number;
-  tone: MixTone;
-};
-
-function toneFor(label: string): MixTone {
-  const text = label.toLowerCase();
-  if (text.includes("ground")) return "ground";
-  if (text.includes("steak")) return "steaks";
-  if (text.includes("roast")) return "roasts";
-  if (text.includes("stew")) return "stew";
-  return "specialty";
-}
-
-function parseLbs(text: string): number | null {
-  const match = text.match(/(\d+(?:\.\d+)?)/);
-  if (!match) return null;
-  const lbs = Number(match[1]);
-  return Number.isFinite(lbs) && lbs > 0 ? lbs : null;
-}
-
-export function portionsFor(product: CatalogProduct): MixPortion[] {
-  if (product.cutMix.length) {
-    return product.cutMix.flatMap((item) => {
-      const lbs = parseLbs(item.amount);
-      if (lbs === null) return [];
-      return [{ key: item.label, label: item.label, lbs, tone: toneFor(item.label) }];
-    });
-  }
-
-  return product.contents.flatMap((item) => {
-    const lbs = parseLbs(item);
-    if (lbs === null) return [];
-    const label = item.replace(/^\d+(?:\.\d+)?\s*lbs?\s+/i, "").trim() || item;
-    return [{ key: item, label, lbs, tone: toneFor(item) }];
-  });
-}
+import { portionsFor, type MixTone } from "../../shared/mix";
 
 function MixIcon({ tone }: { tone: MixTone }) {
   const paths: Record<MixTone, ReactNode> = {
@@ -97,10 +56,6 @@ function MixIcon({ tone }: { tone: MixTone }) {
   );
 }
 
-function formatLbs(lbs: number): string {
-  return Number.isInteger(lbs) ? `${lbs} lb` : `${lbs} lb`;
-}
-
 export function ProductVisual({ product }: { product: CatalogProduct }) {
   const [failed, setFailed] = useState(false);
   const photo = normalizePhoto(product.photo);
@@ -148,7 +103,7 @@ export function ProductVisual({ product }: { product: CatalogProduct }) {
               <li key={item.key} className={`mix-chip mix-${item.tone}`}>
                 <MixIcon tone={item.tone} />
                 <span>
-                  {formatLbs(item.lbs)} {item.label}
+                  {item.amountLabel} {item.label}
                 </span>
               </li>
             ))}
