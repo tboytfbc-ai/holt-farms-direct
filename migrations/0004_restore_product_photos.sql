@@ -1,0 +1,10 @@
+UPDATE products SET photo = '/images/products/starter-box.webp' WHERE id = 'starter-box';
+UPDATE products SET photo = '/images/products/hamburger-box.webp' WHERE id = 'hamburger-box';
+UPDATE products SET photo = '/images/products/family-box.webp' WHERE id = 'family-box';
+UPDATE products SET photo = '/images/products/grill-masters-box.webp' WHERE id = 'grill-masters-box';
+UPDATE products SET photo = '/images/products/freezer-filler.webp' WHERE id = 'freezer-filler';
+UPDATE products SET photo = '/images/products/homestead-box.webp' WHERE id = 'homestead-box';
+UPDATE products SET photo = '/images/products/quarter.webp' WHERE id = 'quarter';
+UPDATE products SET photo = '/images/products/half.webp' WHERE id = 'half';
+UPDATE products SET photo = '/images/products/three-quarter.webp' WHERE id = 'three-quarter';
+UPDATE products SET photo = '/images/products/whole.webp' WHERE id = 'whole';

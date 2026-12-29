@@ -111,14 +111,17 @@ export function ProductVisual({ product }: { product: CatalogProduct }) {
   return (
     <div className="product-visual">
       {showPhoto ? (
-        <img
-          className="product-photo"
-          src={photo ?? ""}
-          alt={product.name}
-          width={1200}
-          height={900}
-          onError={() => setFailed(true)}
-        />
+        <figure className="product-photo-wrap">
+          <img
+            className="product-photo"
+            src={photo ?? ""}
+            alt={`${product.name} example package`}
+            width={1200}
+            height={1200}
+            onError={() => setFailed(true)}
+          />
+          <figcaption>Example of package size. Actual cuts and packaging may vary.</figcaption>
+        </figure>
       ) : (
         <div className="product-mark">
           <img

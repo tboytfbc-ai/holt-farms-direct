@@ -27,7 +27,7 @@ The public catalog reads `/api/catalog` and falls back to the bundled defaults i
 
 The Pages project binds D1 database `holt-farms-direct` (`7d7826db-9f4b-4389-85d4-fd253b6e9e95`) as `DB`. Apply remote migrations with `npx wrangler d1 migrations apply holt-farms-direct --remote` after authenticating Wrangler. Admin sign-in uses an emailed link. Set `SESSION_SECRET` on the Pages project. `ADMIN_EMAILS` can override the default allowlist. `ADMIN_PASSWORD` is optional and only enables the password fallback. Set `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` before checkout can run in production.
 
-Product cards show the Holt Farms butcher sticker until a real photo is set. In admin, paste an image URL on a package to show that photo. Leave the field blank to keep the photo-free card.
+Product cards show the package photo when one is set, with the caption “Example of package size. Actual cuts and packaging may vary.” If a product has no photo, the card falls back to the Holt Farms butcher sticker. In admin, paste an image URL to change a photo, or leave the field blank to use the sticker card.
 
 ## Production build
 

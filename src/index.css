@@ -1374,14 +1374,27 @@ footer {
   filter: drop-shadow(0 8px 14px #192b1d22);
 }
 
+.product-photo-wrap {
+  margin: 0;
+}
+
 .product-photo {
   width: 100%;
   height: auto;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
   object-position: center;
   display: block;
   background: #efe8d8;
+}
+
+.product-photo-wrap figcaption {
+  margin: 0;
+  padding: 8px 12px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
 }
 
 .product-mix {
