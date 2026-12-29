@@ -178,6 +178,20 @@ export function AdminApp() {
                 />
               </label>
               <label>
+                Image URL (optional)
+                <input
+                  value={product.photo ?? ""}
+                  placeholder="Leave blank to show the Holt Farms mark"
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    const products = catalog.products.map((item, itemIndex) =>
+                      itemIndex === index ? { ...item, photo: value.trim() ? value : null } : item,
+                    );
+                    setCatalog({ ...catalog, products });
+                  }}
+                />
+              </label>
+              <label>
                 Contents
                 <input
                   value={product.contents.join(", ")}
@@ -282,7 +296,7 @@ export function AdminApp() {
                 price: 0,
                 contents: ["Describe the contents"],
                 cutMix: [],
-                photo: "/images/beef-cuts.webp",
+                photo: null,
                 inventory: null,
                 status: "available",
                 sortOrder: catalog.products.length * 10,

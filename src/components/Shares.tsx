@@ -1,7 +1,7 @@
-import { isOrderable, productPhotoAlt, statusLabel, type CatalogProduct } from "../../shared/catalog";
+import { isOrderable, statusLabel, type CatalogProduct } from "../../shared/catalog";
 import { shareDeposit } from "../../shared/pricing";
 import { formatMoney } from "../money";
-import { ProductPhoto } from "./ProductPhoto";
+import { ProductVisual } from "./ProductVisual";
 
 type SharesProps = {
   shares: CatalogProduct[];
@@ -27,7 +27,7 @@ export function Shares({ shares, deliveryFee, onAdd }: SharesProps) {
           const orderable = isOrderable(share.status, share.inventory);
           return (
             <article key={share.id} className="share-card">
-              <ProductPhoto src={share.photo} alt={productPhotoAlt(share.id, share.name)} />
+              <ProductVisual product={share} />
               <div className="share-header">
                 <h3>{share.name}</h3>
                 <div>{share.weightLabel} estimated packaged weight</div>

@@ -25,6 +25,8 @@ Copy `.dev.vars` locally with `ADMIN_PASSWORD` and `SESSION_SECRET`. Add `STRIPE
 
 The public catalog reads `/api/catalog` and falls back to the bundled defaults if D1 is unavailable.
 
+Product cards show the Holt Farms butcher sticker until a real photo is set. In admin, paste an image URL on a package to show that photo. Leave the field blank to keep the photo-free card.
+
 ## Production build
 
 ```bash

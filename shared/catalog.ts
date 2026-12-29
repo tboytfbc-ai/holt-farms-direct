@@ -14,7 +14,7 @@ export type CatalogProduct = {
   price: number;
   contents: string[];
   cutMix: CutMixItem[];
-  photo: string;
+  photo: string | null;
   inventory: number | null;
   status: ItemStatus;
   sortOrder: number;
@@ -48,23 +48,10 @@ export type Catalog = {
 };
 
 export const DELIVERY_FEE = 250;
-export const PLACEHOLDER_PHOTO = "/images/beef-cuts.webp";
 
-export const PRODUCT_PHOTO_ALT: Record<string, string> = {
-  "starter-box": "Five vacuum-sealed packs of ground beef arranged on a wooden table",
-  "hamburger-box": "Ten vacuum-sealed packs of ground beef in two rows on a wooden table",
-  "family-box": "Vacuum-sealed Family Box with ground beef packs, a roast, and two steaks on a wooden table",
-  "grill-masters-box": "Vacuum-sealed Grill Master's Box with ground beef packs and assorted steaks on a wooden table",
-  "freezer-filler": "Vacuum-sealed Freezer Filler with ground beef, roasts, steaks, and cubed stew beef on a wooden table",
-  "homestead-box": "Open Homestead Box packed with vacuum-sealed ground beef, steaks, roasts, and a large roast",
-  quarter: "Open chest freezer filled with vacuum-sealed quarter beef: ground beef, steaks, roasts, and stew beef",
-  half: "Open chest freezer filled with vacuum-sealed half beef packs of ground beef, steaks, roasts, and stew cuts",
-  "three-quarter": "Stacks of vacuum-sealed three-quarter beef packs, including ground beef, steaks, roasts, and a brisket",
-  whole: "Open chest freezer packed with vacuum-sealed whole beef: ground beef, steaks, roasts, stew beef, and specialty cuts",
-};
-
-export function productPhotoAlt(id: string, name: string): string {
-  return PRODUCT_PHOTO_ALT[id] ?? `${name} vacuum-sealed beef packages`;
+export function normalizePhoto(photo: string | null | undefined): string | null {
+  const value = (photo ?? "").trim();
+  return value ? value : null;
 }
 
 export const DEFAULT_CATALOG: Catalog = {
@@ -79,7 +66,7 @@ export const DEFAULT_CATALOG: Catalog = {
       price: 49,
       contents: ["5 lbs ground beef"],
       cutMix: [],
-      photo: "/images/products/starter-box.webp",
+      photo: null,
       inventory: null,
       status: "available",
       sortOrder: 10,
@@ -94,7 +81,7 @@ export const DEFAULT_CATALOG: Catalog = {
       price: 95,
       contents: ["10 lbs ground beef"],
       cutMix: [],
-      photo: "/images/products/hamburger-box.webp",
+      photo: null,
       inventory: null,
       status: "available",
       sortOrder: 20,
@@ -109,7 +96,7 @@ export const DEFAULT_CATALOG: Catalog = {
       price: 179,
       contents: ["10 lbs ground beef", "3 lbs roasts", "2 lbs steaks"],
       cutMix: [],
-      photo: "/images/products/family-box.webp",
+      photo: null,
       inventory: null,
       status: "available",
       sortOrder: 30,
@@ -124,7 +111,7 @@ export const DEFAULT_CATALOG: Catalog = {
       price: 249,
       contents: ["7 lbs ground beef", "8 lbs assorted steaks"],
       cutMix: [],
-      photo: "/images/products/grill-masters-box.webp",
+      photo: null,
       inventory: null,
       status: "available",
       sortOrder: 40,
@@ -139,7 +126,7 @@ export const DEFAULT_CATALOG: Catalog = {
       price: 379,
       contents: ["18 lbs ground beef", "6 lbs roasts", "4 lbs steaks", "2 lbs specialty cuts"],
       cutMix: [],
-      photo: "/images/products/freezer-filler.webp",
+      photo: null,
       inventory: null,
       status: "available",
       sortOrder: 50,
@@ -154,7 +141,7 @@ export const DEFAULT_CATALOG: Catalog = {
       price: 759,
       contents: ["30 lbs ground beef", "12 lbs steaks", "12 lbs roasts", "6 lbs specialty cuts"],
       cutMix: [],
-      photo: "/images/products/homestead-box.webp",
+      photo: null,
       inventory: null,
       status: "available",
       sortOrder: 60,
@@ -174,7 +161,7 @@ export const DEFAULT_CATALOG: Catalog = {
         { label: "Roasts", amount: "24 lb" },
         { label: "Stew beef", amount: "14 lb" },
       ],
-      photo: "/images/products/quarter.webp",
+      photo: null,
       inventory: null,
       status: "available",
       sortOrder: 110,
@@ -194,7 +181,7 @@ export const DEFAULT_CATALOG: Catalog = {
         { label: "Roasts", amount: "48 lb" },
         { label: "Stew beef", amount: "28 lb" },
       ],
-      photo: "/images/products/half.webp",
+      photo: null,
       inventory: null,
       status: "available",
       sortOrder: 120,
@@ -214,7 +201,7 @@ export const DEFAULT_CATALOG: Catalog = {
         { label: "Roasts", amount: "72 lb" },
         { label: "Stew beef", amount: "42 lb" },
       ],
-      photo: "/images/products/three-quarter.webp",
+      photo: null,
       inventory: null,
       status: "available",
       sortOrder: 130,
@@ -234,7 +221,7 @@ export const DEFAULT_CATALOG: Catalog = {
         { label: "Roasts", amount: "96 lb" },
         { label: "Stew beef", amount: "56 lb" },
       ],
-      photo: "/images/products/whole.webp",
+      photo: null,
       inventory: null,
       status: "available",
       sortOrder: 140,

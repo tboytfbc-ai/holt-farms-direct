@@ -1,4 +1,4 @@
-import { DEFAULT_CATALOG, type Catalog, type CatalogCut, type CatalogFreezer, type CatalogProduct, type ItemStatus } from "../../shared/catalog";
+import { DEFAULT_CATALOG, normalizePhoto, type Catalog, type CatalogCut, type CatalogFreezer, type CatalogProduct, type ItemStatus } from "../../shared/catalog";
 
 type ProductRow = {
   id: string;
@@ -62,7 +62,7 @@ export async function loadCatalog(db: D1Database | undefined): Promise<Catalog> 
           price: row.price_cents / 100,
           contents: parseJson(row.contents_json, []),
           cutMix: parseJson(row.cut_mix_json, []),
-          photo: row.photo,
+          photo: normalizePhoto(row.photo),
           inventory: row.inventory,
           status: row.status,
           sortOrder: row.sort_order,

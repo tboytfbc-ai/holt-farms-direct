@@ -1,6 +1,6 @@
-import { isOrderable, productPhotoAlt, statusLabel, type CatalogProduct } from "../../shared/catalog";
+import { isOrderable, statusLabel, type CatalogProduct } from "../../shared/catalog";
 import { formatMoney } from "../money";
-import { ProductPhoto } from "./ProductPhoto";
+import { ProductVisual } from "./ProductVisual";
 
 type ShopProps = {
   boxes: CatalogProduct[];
@@ -27,7 +27,7 @@ export function Shop({ boxes, onAdd }: ShopProps) {
             const orderable = isOrderable(box.status, box.inventory);
             return (
               <article key={box.id} className="share-card">
-                <ProductPhoto src={box.photo} alt={productPhotoAlt(box.id, box.name)} />
+                <ProductVisual product={box} />
                 <div className="share-header">
                   <h3>{box.name}</h3>
                   <div>{box.weightLabel}</div>

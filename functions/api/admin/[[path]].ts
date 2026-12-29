@@ -107,7 +107,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
             dollarsToCents(product.price),
             JSON.stringify(product.contents ?? []),
             JSON.stringify(product.cutMix ?? []),
-            product.photo,
+            product.photo?.trim() ?? "",
             product.inventory,
             asStatus(product.status),
             product.sortOrder ?? 0,
