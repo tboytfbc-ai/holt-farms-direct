@@ -12,9 +12,7 @@ export type BeefPackage = {
   formValue: string;
   weightLabel: string;
   quartersLabel: string;
-  delivered: number;
-  pickup: number;
-  savings: number;
+  price: number;
   ground: string;
   steaks: string;
   roasts: string;
@@ -25,6 +23,8 @@ export type BeefPackage = {
   freezerPrice: number;
 };
 
+export const DELIVERY_FEE = 250;
+
 export const PACKAGES: BeefPackage[] = [
   {
     id: "quarter",
@@ -32,9 +32,7 @@ export const PACKAGES: BeefPackage[] = [
     formValue: "Quarter",
     weightLabel: "125 lb",
     quartersLabel: "1 quarter",
-    delivered: 1725,
-    pickup: 1605,
-    savings: 120,
+    price: 1555,
     ground: "58 lb",
     steaks: "29 lb",
     roasts: "24 lb",
@@ -50,9 +48,7 @@ export const PACKAGES: BeefPackage[] = [
     formValue: "Half",
     weightLabel: "250 lb",
     quartersLabel: "2 quarters",
-    delivered: 3360,
-    pickup: 3120,
-    savings: 240,
+    price: 3110,
     ground: "116 lb",
     steaks: "58 lb",
     roasts: "48 lb",
@@ -68,9 +64,7 @@ export const PACKAGES: BeefPackage[] = [
     formValue: "Three-Quarter",
     weightLabel: "375 lb",
     quartersLabel: "3 quarters",
-    delivered: 4995,
-    pickup: 4635,
-    savings: 360,
+    price: 4670,
     ground: "174 lb",
     steaks: "87 lb",
     roasts: "72 lb",
@@ -86,9 +80,7 @@ export const PACKAGES: BeefPackage[] = [
     formValue: "Whole",
     weightLabel: "500 lb",
     quartersLabel: "4 quarters",
-    delivered: 6535,
-    pickup: 6055,
-    savings: 480,
+    price: 6225,
     ground: "232 lb",
     steaks: "116 lb",
     roasts: "96 lb",
@@ -99,17 +91,6 @@ export const PACKAGES: BeefPackage[] = [
     freezerPrice: 895,
   },
 ];
-
-export const CUT_PRICES = [
-  { cut: "Ground beef", price: "$9.25/lb" },
-  { cut: "Roasts", price: "$12/lb" },
-  { cut: "Stew beef", price: "$10/lb" },
-  { cut: "Brisket & short ribs", price: "$13/lb" },
-  { cut: "Everyday steaks", price: "$16/lb" },
-  { cut: "New York strip", price: "$25/lb" },
-  { cut: "Ribeye", price: "$28/lb" },
-  { cut: "Filet mignon", price: "$36/lb" },
-] as const;
 
 export const FAQS = [
   {
@@ -135,7 +116,7 @@ export const FAQS = [
   {
     question: "What does the total include?",
     answer:
-      "Processing, packaging and scheduled delivery on an approved Central Missouri route are included. We sell complete packages at fixed prices. Pickup saves $120 per quarter, $240 per half, $360 per three-quarter and $480 per whole. Applicable tax is extra.",
+      "Processing and packaging are included. Package prices are $1,555 for a quarter, $3,110 for a half, $4,670 for a three-quarter and $6,225 for a whole. Pickup at the farm is the package price. Delivery adds a flat $250 to any order. Applicable tax is extra.",
   },
   {
     question: "How much room should I leave?",
@@ -165,7 +146,7 @@ export const FAQS = [
   {
     question: "Can two families split a half?",
     answer:
-      "Yes. A half is two quarter packages with the same weights. Choose one contact and one handoff. A half costs $3,360 delivered or $3,120 with pickup. You save $240 when you pick up the half together.",
+      "Yes. A half is two quarter packages with the same weights. Choose one contact and one handoff. A half costs $3,110. Delivery adds a flat $250.",
   },
 ] as const;
 

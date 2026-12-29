@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import {
   CONTACT_EMAIL,
   CONTACT_PHONE,
+  DELIVERY_FEE,
   PACKAGES,
   formatMoney,
   formValueFromPackage,
@@ -32,13 +33,10 @@ export function OrderForm({
 }: OrderFormProps) {
   const [status, setStatus] = useState<SubmitState>("idle");
   const selectedPackage = packageChoice && packageChoice !== "availability" ? getPackage(packageChoice) : null;
-  const beefPrice = selectedPackage
-    ? handoff === "delivery"
-      ? selectedPackage.delivered
-      : selectedPackage.pickup
-    : null;
+  const beefPrice = selectedPackage ? selectedPackage.price : null;
+  const deliveryFee = selectedPackage && handoff === "delivery" ? DELIVERY_FEE : 0;
   const freezerPrice = selectedPackage && freezerAddon ? selectedPackage.freezerPrice : 0;
-  const combined = beefPrice !== null ? beefPrice + freezerPrice : null;
+  const combined = beefPrice !== null ? beefPrice + deliveryFee + freezerPrice : null;
 
   const estimateNote = useMemo(() => {
     if (packageChoice === "availability") {
@@ -119,6 +117,11 @@ export function OrderForm({
         >
           <input type="hidden" name="subject" value="Holt Farms package request from %{formName}" />
           <input type="hidden" name="estimated-beef" value={beefPrice !== null ? formatMoney(beefPrice) : ""} />
+          <input
+            type="hidden"
+            name="estimated-delivery"
+            value={deliveryFee ? formatMoney(deliveryFee) : ""}
+          />
           <input
             type="hidden"
             name="estimated-freezer"
@@ -257,6 +260,16 @@ export function OrderForm({
             <div>
               <dt>Beef package</dt>
               <dd data-summary-beef>{beefPrice !== null ? formatMoney(beefPrice) : "—"}</dd>
+            </div>
+            <div>
+              <dt>Delivery</dt>
+              <dd data-summary-delivery>
+                {selectedPackage
+                  ? handoff === "delivery"
+                    ? `+${formatMoney(DELIVERY_FEE)}`
+                    : "Farm pickup"
+                  : "—"}
+              </dd>
             </div>
             <div>
               <dt>Deep freezer add-on</dt>

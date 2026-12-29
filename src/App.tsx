@@ -49,12 +49,7 @@ export default function App() {
       <Header onRequestPackage={requestPackage} />
       <main>
         <Hero onRequestPackage={requestPackage} />
-        <Packages
-          handoff={handoff}
-          onHandoffChange={setHandoff}
-          onSelectPackage={selectPackage}
-          onJoinAvailability={joinAvailability}
-        />
+        <Packages onSelectPackage={selectPackage} onJoinAvailability={joinAvailability} />
         <FreezerAddon onAddWithPackage={addFreezerWithPackage} />
         <HowItWorks />
         <Family />
