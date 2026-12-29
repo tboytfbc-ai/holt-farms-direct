@@ -8,8 +8,8 @@ Holt Farms is the family farm of Paul, Lindsay, and the boys in Laclede County n
 
 - Vite + React + TypeScript
 - Tailwind CSS
-- Netlify Forms (`holt-farms-inquiry`)
-- `netlify.toml` build: `npm run build` → publish `dist`
+- Inquiry form posts to the Google Apps Script relay for `sales@holtfarmsdirect.com`
+- Static build: `npm run build` → publish `dist`
 
 ## Local development
 
@@ -27,15 +27,13 @@ npm run preview
 
 The `dist/` folder is the static production output.
 
-## Deploy to Netlify
+## Deploy to Cloudflare Pages
 
-1. Create a new site from this repository, or drag the `dist/` folder onto Netlify Drop after `npm run build`.
+1. Create a Pages project from this repository.
 2. Confirm build settings: command `npm run build`, publish directory `dist`.
-3. Enable **Forms → Enable form detection**, then redeploy.
-4. Add a form notification to `sales@holtfarmsdirect.com`.
-5. Point `holtfarmsdirect.com` at the Netlify site.
+3. Point `holtfarmsdirect.com` at the Pages project.
 
-Optional: set `VITE_EMAIL_RELAY_URL` if you want the inquiry form to also POST a JSON copy to your own relay. Leave it unset to use Netlify Forms only.
+The inquiry form posts to the default Google Apps Script relay. Set `VITE_EMAIL_RELAY_URL` only if you need to override that default relay URL.
 
 ## Contact
 
