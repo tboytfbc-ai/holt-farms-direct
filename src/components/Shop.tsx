@@ -39,6 +39,7 @@ export function Shop({ boxes, onAdd }: ShopProps) {
                   <div className="quote">
                     <strong>{formatMoney(box.price)}</strong>
                   </div>
+                  {box.description ? <p className="fine">{box.description}</p> : null}
                   <ul className="contents-list">
                     {box.contents.map((item) => (
                       <li key={item}>{item}</li>

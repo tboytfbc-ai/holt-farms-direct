@@ -6,6 +6,7 @@ type ProductRow = {
   name: string;
   weight_label: string;
   price_cents: number;
+  description: string;
   contents_json: string;
   cut_mix_json: string;
   photo: string;
@@ -60,6 +61,7 @@ export async function loadCatalog(db: D1Database | undefined): Promise<Catalog> 
           name: row.name,
           weightLabel: row.weight_label,
           price: row.price_cents / 100,
+          description: row.description ?? "",
           contents: parseJson(row.contents_json, []),
           cutMix: parseJson(row.cut_mix_json, []),
           photo: normalizePhoto(row.photo),

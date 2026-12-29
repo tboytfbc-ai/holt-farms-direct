@@ -219,6 +219,18 @@ export function AdminApp() {
                 />
               </label>
               <label>
+                Description
+                <input
+                  value={product.description ?? ""}
+                  onChange={(event) => {
+                    const products = catalog.products.map((item, itemIndex) =>
+                      itemIndex === index ? { ...item, description: event.target.value } : item,
+                    );
+                    setCatalog({ ...catalog, products });
+                  }}
+                />
+              </label>
+              <label>
                 Image URL (optional)
                 <input
                   value={product.photo ?? ""}
@@ -335,6 +347,7 @@ export function AdminApp() {
                 name: "New box",
                 weightLabel: "10 lbs",
                 price: 0,
+                description: "",
                 contents: ["Describe the contents"],
                 cutMix: [],
                 photo: null,
