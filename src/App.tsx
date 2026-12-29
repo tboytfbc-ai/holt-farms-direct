@@ -8,11 +8,13 @@ import { FreezerAddon } from "./components/FreezerAddon";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { HowItWorks } from "./components/HowItWorks";
+import { OrderBar } from "./components/OrderBar";
 import { OrderForm } from "./components/OrderForm";
 import { Shares } from "./components/Shares";
 import { Shop } from "./components/Shop";
 import { fetchCatalog, type PublicCatalog } from "./catalogClient";
 import { DEFAULT_CATALOG } from "../shared/catalog";
+import { MAX_BOX_QTY, quoteOrder } from "../shared/pricing";
 import type { Handoff } from "./data";
 
 function scrollToOrder() {
@@ -33,9 +35,41 @@ export default function App() {
   const boxes = useMemo(() => catalog.products.filter((item) => item.kind === "box"), [catalog]);
   const shares = useMemo(() => catalog.products.filter((item) => item.kind === "share"), [catalog]);
 
+  const cart = useMemo(
+    () => ({
+      products: Object.entries(quantities)
+        .filter(([, qty]) => qty > 0)
+        .map(([id, qty]) => ({ id, qty })),
+      cuts: Object.entries(cutPounds)
+        .filter(([, lb]) => lb > 0)
+        .map(([id, lb]) => ({ id, lb })),
+      handoff,
+      freezer: freezerAddon,
+    }),
+    [quantities, cutPounds, handoff, freezerAddon],
+  );
+
+  const itemCount =
+    cart.products.reduce((sum, item) => sum + item.qty, 0) + cart.cuts.length;
+
+  let estimatedTotal = 0;
+  try {
+    if (itemCount > 0) estimatedTotal = quoteOrder(catalog, cart).orderTotal;
+  } catch {
+    estimatedTotal = 0;
+  }
+
   function addProduct(id: string) {
-    setQuantities((current) => ({ ...current, [id]: (current[id] ?? 0) + 1 }));
-    scrollToOrder();
+    const product = catalog.products.find((item) => item.id === id);
+    setQuantities((current) => {
+      const next = (current[id] ?? 0) + 1;
+      if (product?.kind === "box") return { ...current, [id]: Math.min(MAX_BOX_QTY, next) };
+      return { ...current, [id]: next };
+    });
+  }
+
+  function addCut(id: string, lb: number) {
+    setCutPounds((current) => ({ ...current, [id]: lb }));
   }
 
   return (
@@ -49,11 +83,7 @@ export default function App() {
         <Shop boxes={boxes} onAdd={addProduct} />
         <Shares shares={shares} deliveryFee={catalog.deliveryFee} onAdd={addProduct} />
         <FreezerAddon shares={shares} freezers={catalog.freezers} />
-        <Cuts
-          cuts={catalog.cuts}
-          quantities={cutPounds}
-          onQuantityChange={(id, lb) => setCutPounds((current) => ({ ...current, [id]: lb }))}
-        />
+        <Cuts cuts={catalog.cuts} quantities={cutPounds} onAddCut={addCut} />
         <HowItWorks />
         <Family />
         <Delivery />
@@ -64,13 +94,28 @@ export default function App() {
           cutPounds={cutPounds}
           handoff={handoff}
           freezerAddon={freezerAddon}
-          onQuantityChange={(id, qty) => setQuantities((current) => ({ ...current, [id]: qty }))}
+          onQuantityChange={(id, qty) => {
+            const product = catalog.products.find((item) => item.id === id);
+            const next = Math.max(0, Math.floor(qty) || 0);
+            setQuantities((current) => ({
+              ...current,
+              [id]: product?.kind === "box" ? Math.min(MAX_BOX_QTY, next) : next,
+            }));
+          }}
           onCutChange={(id, lb) => setCutPounds((current) => ({ ...current, [id]: lb }))}
+          onRemoveCut={(id) =>
+            setCutPounds((current) => {
+              const next = { ...current };
+              delete next[id];
+              return next;
+            })
+          }
           onHandoffChange={setHandoff}
           onFreezerAddonChange={setFreezerAddon}
         />
       </main>
       <Footer />
+      <OrderBar itemCount={itemCount} estimatedTotal={estimatedTotal} onReview={scrollToOrder} />
     </>
   );
 }
