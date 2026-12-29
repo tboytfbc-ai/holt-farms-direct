@@ -1,6 +1,3 @@
 /admin /admin/ 302
-/admin/ /index.html 200
 /order/success /order/success/ 302
-/order/success/ /index.html 200
 /order/cancel /order/cancel/ 302
-/order/cancel/ /index.html 200

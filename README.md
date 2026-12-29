@@ -25,6 +25,8 @@ Copy `.dev.vars` locally with `ADMIN_PASSWORD` and `SESSION_SECRET`. Add `STRIPE
 
 The public catalog reads `/api/catalog` and falls back to the bundled defaults if D1 is unavailable.
 
+The Pages project binds D1 database `holt-farms-direct` (`7d7826db-9f4b-4389-85d4-fd253b6e9e95`) as `DB`. Apply remote migrations with `npx wrangler d1 migrations apply holt-farms-direct --remote` after authenticating Wrangler. Set `ADMIN_PASSWORD`, `SESSION_SECRET`, `STRIPE_SECRET_KEY`, and `STRIPE_WEBHOOK_SECRET` on the Pages project before admin login and checkout can run in production.
+
 Product cards show the Holt Farms butcher sticker until a real photo is set. In admin, paste an image URL on a package to show that photo. Leave the field blank to keep the photo-free card.
 
 ## Production build

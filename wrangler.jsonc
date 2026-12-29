@@ -6,8 +6,8 @@
     {
       "binding": "DB",
       "database_name": "holt-farms-direct",
-      "database_id": "00000000-0000-0000-0000-000000000000",
-      "preview_database_id": "DB",
+      "database_id": "7d7826db-9f4b-4389-85d4-fd253b6e9e95",
+      "preview_database_id": "7d7826db-9f4b-4389-85d4-fd253b6e9e95",
       "migrations_dir": "migrations"
     }
   ]
