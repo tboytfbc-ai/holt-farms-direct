@@ -57,7 +57,7 @@ export default function App() {
         <HowItWorks />
         <Family />
         <Delivery />
-        <Faq />
+        <Faq catalog={catalog} />
         <OrderForm
           catalog={catalog}
           quantities={quantities}
