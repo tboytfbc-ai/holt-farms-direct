@@ -7,7 +7,6 @@ Holt Farms is the family farm of Paul, Lindsay, and the boys in Laclede County n
 ## Stack
 
 - Vite + React + TypeScript
-- Tailwind CSS
 - Inquiry form posts to the Google Apps Script relay for `sales@holtfarmsdirect.com`
 - Static build: `npm run build` → publish `dist`
 

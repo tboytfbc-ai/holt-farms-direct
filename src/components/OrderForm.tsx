@@ -82,20 +82,17 @@ export function OrderForm({
 
   if (status === "success") {
     return (
-      <section id="order" className="scroll-mt-24 px-4 py-16 sm:px-6">
-        <div className="mx-auto max-w-3xl rounded-[1.6rem] border border-stone bg-white p-8 text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-forest">Request received</p>
-          <h2 className="mt-2 text-3xl">Thank you. We’ll be in touch.</h2>
-          <p className="mt-4 text-muted">
+      <section id="order" className="thanks-wrap">
+        <div className="thanks-card">
+          <p className="eyebrow">Request received</p>
+          <h2>Thank you. We’ll be in touch.</h2>
+          <p>
             Requesting a package is free. We’ll confirm availability, exact freezer model if you
             asked for one, total, and handoff date before you pay.
           </p>
-          <p className="mt-4 text-sm text-muted">
+          <p>
             Questions?{" "}
-            <a className="font-semibold text-forest" href={`mailto:${CONTACT_EMAIL}`}>
-              {CONTACT_EMAIL}
-            </a>{" "}
-            · {CONTACT_PHONE}
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> · {CONTACT_PHONE}
           </p>
         </div>
       </section>
@@ -103,178 +100,149 @@ export function OrderForm({
   }
 
   return (
-    <section id="order" className="scroll-mt-24 px-4 py-16 sm:px-6">
-      <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-forest">Request a package</p>
-          <h2 className="mt-2 text-3xl sm:text-4xl">Tell us what fits your family.</h2>
-          <p className="mt-3 text-muted">
-            Requesting a package is free. We’ll confirm availability, total, and handoff before any
-            payment.
+    <section id="order" className="reserve-section">
+      <div className="reserve-copy">
+        <span className="eyebrow gold">Request a package</span>
+        <h2>Tell us what fits your family.</h2>
+        <p>
+          Requesting a package is free. We’ll confirm availability, total, and handoff before any
+          payment.
+        </p>
+      </div>
+
+      <div className="reserve-stack">
+        <form
+          name="holt-farms-inquiry"
+          method="POST"
+          className="reservation-form"
+          onSubmit={handleSubmit}
+        >
+          <input type="hidden" name="subject" value="Holt Farms package request from %{formName}" />
+          <input type="hidden" name="estimated-beef" value={beefPrice !== null ? formatMoney(beefPrice) : ""} />
+          <input
+            type="hidden"
+            name="estimated-freezer"
+            value={freezerPrice ? formatMoney(freezerPrice) : ""}
+          />
+          <input
+            type="hidden"
+            name="estimated-subtotal"
+            value={combined !== null ? formatMoney(combined) : ""}
+          />
+          <p className="bot-field">
+            <label>
+              Don’t fill this out: <input name="bot-field" />
+            </label>
           </p>
 
-          <form
-            name="holt-farms-inquiry"
-            method="POST"
-            className="mt-8 space-y-4 rounded-[1.6rem] border border-stone bg-white p-5 sm:p-6"
-            onSubmit={handleSubmit}
-          >
-            <input type="hidden" name="subject" value="Holt Farms package request from %{formName}" />
-            <input type="hidden" name="estimated-beef" value={beefPrice !== null ? formatMoney(beefPrice) : ""} />
-            <input
-              type="hidden"
-              name="estimated-freezer"
-              value={freezerPrice ? formatMoney(freezerPrice) : ""}
-            />
-            <input
-              type="hidden"
-              name="estimated-subtotal"
-              value={combined !== null ? formatMoney(combined) : ""}
-            />
-            <p className="hidden">
-              <label>
-                Don’t fill this out: <input name="bot-field" />
-              </label>
-            </p>
+          <div className="form-row">
+            <label>
+              Full Name
+              <input required name="name" type="text" autoComplete="name" />
+            </label>
+            <label>
+              Email
+              <input required name="email" type="email" autoComplete="email" />
+            </label>
+            <label>
+              Phone
+              <input required name="phone" type="tel" autoComplete="tel" />
+            </label>
+            <label>
+              ZIP Code
+              <input
+                required
+                name="zip"
+                type="text"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                pattern="[0-9]{5}"
+              />
+            </label>
+          </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-sm font-semibold">
-                Full Name
+          <label>
+            Package Size
+            <select
+              required
+              name="package"
+              value={formValueFromPackage(packageChoice)}
+              onChange={(event) => onPackageChoiceChange(packageFromFormValue(event.target.value))}
+            >
+              <option value="">Choose a package</option>
+              {PACKAGES.map((pkg) => (
+                <option key={pkg.id} value={pkg.formValue}>
+                  {pkg.formValue}
+                </option>
+              ))}
+              <option value="Already-Cut Availability List">Already-Cut Availability List</option>
+            </select>
+          </label>
+
+          <fieldset className="handoff-choices">
+            <legend>Handoff</legend>
+            <div>
+              <label>
                 <input
-                  required
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  className="mt-1.5 w-full rounded-xl border border-stone bg-cream px-3 py-2.5 font-normal"
+                  type="radio"
+                  name="handoff"
+                  value="Scheduled Delivery"
+                  checked={handoff === "delivery"}
+                  onChange={() => onHandoffChange("delivery")}
                 />
+                Scheduled Delivery
               </label>
-              <label className="block text-sm font-semibold">
-                Email
+              <label>
                 <input
-                  required
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  className="mt-1.5 w-full rounded-xl border border-stone bg-cream px-3 py-2.5 font-normal"
+                  type="radio"
+                  name="handoff"
+                  value="Pickup near Richland, MO"
+                  checked={handoff === "pickup"}
+                  onChange={() => onHandoffChange("pickup")}
                 />
-              </label>
-              <label className="block text-sm font-semibold">
-                Phone
-                <input
-                  required
-                  name="phone"
-                  type="tel"
-                  autoComplete="tel"
-                  className="mt-1.5 w-full rounded-xl border border-stone bg-cream px-3 py-2.5 font-normal"
-                />
-              </label>
-              <label className="block text-sm font-semibold">
-                ZIP Code
-                <input
-                  required
-                  name="zip"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="postal-code"
-                  pattern="[0-9]{5}"
-                  className="mt-1.5 w-full rounded-xl border border-stone bg-cream px-3 py-2.5 font-normal"
-                />
+                Pickup near Richland, MO
               </label>
             </div>
+          </fieldset>
 
-            <label className="block text-sm font-semibold">
-              Package Size
-              <select
-                required
-                name="package"
-                value={formValueFromPackage(packageChoice)}
-                onChange={(event) => onPackageChoiceChange(packageFromFormValue(event.target.value))}
-                className="mt-1.5 w-full rounded-xl border border-stone bg-cream px-3 py-2.5 font-normal"
-              >
-                <option value="">Choose a package</option>
-                {PACKAGES.map((pkg) => (
-                  <option key={pkg.id} value={pkg.formValue}>
-                    {pkg.formValue}
-                  </option>
-                ))}
-                <option value="Already-Cut Availability List">Already-Cut Availability List</option>
-              </select>
-            </label>
+          <label className="check">
+            <input
+              type="checkbox"
+              name="freezer-addon"
+              value="yes"
+              checked={freezerAddon}
+              disabled={packageChoice === "availability"}
+              onChange={(event) => onFreezerAddonChange(event.target.checked)}
+            />
+            <span>
+              Add a brand-new deep freezer sized for my order — we’ll confirm availability and exact
+              model before delivery
+            </span>
+          </label>
 
-            <fieldset>
-              <legend className="text-sm font-semibold">Handoff</legend>
-              <div className="mt-2 grid gap-2 sm:grid-cols-2">
-                <label className="flex items-center gap-2 rounded-xl border border-stone bg-cream px-3 py-2.5 text-sm">
-                  <input
-                    type="radio"
-                    name="handoff"
-                    value="Scheduled Delivery"
-                    checked={handoff === "delivery"}
-                    onChange={() => onHandoffChange("delivery")}
-                  />
-                  Scheduled Delivery
-                </label>
-                <label className="flex items-center gap-2 rounded-xl border border-stone bg-cream px-3 py-2.5 text-sm">
-                  <input
-                    type="radio"
-                    name="handoff"
-                    value="Pickup near Richland, MO"
-                    checked={handoff === "pickup"}
-                    onChange={() => onHandoffChange("pickup")}
-                  />
-                  Pickup near Richland, MO
-                </label>
-              </div>
-            </fieldset>
+          <label>
+            Notes
+            <textarea name="notes" rows={4} />
+          </label>
 
-            <label className="flex items-start gap-3 rounded-xl border border-stone bg-cream px-3 py-3 text-sm">
-              <input
-                type="checkbox"
-                name="freezer-addon"
-                value="yes"
-                checked={freezerAddon}
-                disabled={packageChoice === "availability"}
-                onChange={(event) => onFreezerAddonChange(event.target.checked)}
-                className="mt-1"
-              />
-              <span>
-                Add a brand-new deep freezer sized for my order — we’ll confirm availability and
-                exact model before delivery
-              </span>
-            </label>
+          {status === "error" ? (
+            <p className="form-error" role="alert">
+              We couldn’t send your request just now. Please email {CONTACT_EMAIL} or call{" "}
+              {CONTACT_PHONE}.
+            </p>
+          ) : null}
 
-            <label className="block text-sm font-semibold">
-              Notes
-              <textarea
-                name="notes"
-                rows={4}
-                className="mt-1.5 w-full rounded-xl border border-stone bg-cream px-3 py-2.5 font-normal"
-              />
-            </label>
+          <button type="submit" className="btn full" disabled={status === "submitting"}>
+            {status === "submitting" ? "Sending…" : "Send package request"}
+          </button>
+        </form>
 
-            {status === "error" ? (
-              <p className="text-sm text-red-800" role="alert">
-                We couldn’t send your request just now. Please email {CONTACT_EMAIL} or call{" "}
-                {CONTACT_PHONE}.
-              </p>
-            ) : null}
-
-            <button
-              type="submit"
-              disabled={status === "submitting"}
-              className="w-full rounded-full bg-forest px-5 py-3 text-sm font-semibold text-white transition hover:bg-forest-dark disabled:opacity-70"
-            >
-              {status === "submitting" ? "Sending…" : "Send package request"}
-            </button>
-          </form>
-        </div>
-
-        <aside className="h-fit rounded-[1.6rem] border border-stone bg-white p-6 lg:sticky lg:top-24">
-          <h3 className="text-2xl">Estimated Order Summary</h3>
-          <dl className="mt-5 space-y-3 text-sm">
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Package</dt>
-              <dd className="font-semibold" data-summary-package>
+        <aside className="order-summary">
+          <h3>Estimated Order Summary</h3>
+          <dl>
+            <div>
+              <dt>Package</dt>
+              <dd data-summary-package>
                 {packageChoice === "availability"
                   ? "Already-Cut Availability List"
                   : selectedPackage
@@ -282,32 +250,26 @@ export function OrderForm({
                     : "Select a package"}
               </dd>
             </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Handoff</dt>
-              <dd className="font-semibold">
-                {handoff === "delivery" ? "Scheduled Delivery" : "Pickup near Richland, MO"}
-              </dd>
+            <div>
+              <dt>Handoff</dt>
+              <dd>{handoff === "delivery" ? "Scheduled Delivery" : "Pickup near Richland, MO"}</dd>
             </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Beef package</dt>
-              <dd className="font-semibold" data-summary-beef>
-                {beefPrice !== null ? formatMoney(beefPrice) : "—"}
-              </dd>
+            <div>
+              <dt>Beef package</dt>
+              <dd data-summary-beef>{beefPrice !== null ? formatMoney(beefPrice) : "—"}</dd>
             </div>
-            <div className="flex justify-between gap-4">
-              <dt className="text-muted">Deep freezer add-on</dt>
-              <dd className="font-semibold" data-summary-freezer>
+            <div>
+              <dt>Deep freezer add-on</dt>
+              <dd data-summary-freezer>
                 {selectedPackage && freezerAddon ? `+${formatMoney(selectedPackage.freezerPrice)}` : "—"}
               </dd>
             </div>
-            <div className="flex justify-between gap-4 border-t border-stone pt-3 text-base">
-              <dt className="font-semibold">Estimated subtotal</dt>
-              <dd className="font-semibold text-forest" data-summary-total>
-                {combined !== null ? formatMoney(combined) : "—"}
-              </dd>
+            <div className="total-row">
+              <dt>Estimated subtotal</dt>
+              <dd data-summary-total>{combined !== null ? formatMoney(combined) : "—"}</dd>
             </div>
           </dl>
-          <p className="mt-5 text-sm text-muted">{estimateNote}</p>
+          <p>{estimateNote}</p>
         </aside>
       </div>
     </section>
