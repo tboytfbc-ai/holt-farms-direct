@@ -24,7 +24,10 @@ const STATUSES: ItemStatus[] = ["available", "sold_out", "preorder"];
 
 export function AdminApp() {
   const [authenticated, setAuthenticated] = useState(false);
+  const [passwordLogin, setPasswordLogin] = useState(false);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [orders, setOrders] = useState<OrderRow[]>([]);
@@ -35,8 +38,9 @@ export function AdminApp() {
 
   async function refreshSession() {
     const response = await fetch("/api/admin/session");
-    const data = (await response.json()) as { authenticated?: boolean };
+    const data = (await response.json()) as { authenticated?: boolean; passwordLogin?: boolean };
     setAuthenticated(Boolean(data.authenticated));
+    setPasswordLogin(Boolean(data.passwordLogin));
     return Boolean(data.authenticated);
   }
 
@@ -63,6 +67,22 @@ export function AdminApp() {
   useEffect(() => {
     if (authenticated) void loadAdmin();
   }, [authenticated, statusFilter, paymentFilter, freezerFilter]);
+
+  async function requestLink(event: FormEvent) {
+    event.preventDefault();
+    setError("");
+    setNotice("");
+    const response = await fetch("/api/admin/login-link", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    const data = (await response.json()) as { message?: string };
+    setNotice(data.message || "If that email is allowed, a link was sent");
+    if (!response.ok && response.status !== 200) {
+      setNotice("If that email is allowed, a link was sent");
+    }
+  }
 
   async function login(event: FormEvent) {
     event.preventDefault();
@@ -94,19 +114,40 @@ export function AdminApp() {
   }
 
   if (!authenticated) {
+    const invalidLink = new URLSearchParams(window.location.search).get("signin") === "invalid";
     return (
       <main className="admin-shell">
-        <form className="admin-login" onSubmit={login}>
+        <form className="admin-login" onSubmit={requestLink}>
           <h1>Holt Farms admin</h1>
+          <p>Enter an allowed email and we will send a single-use sign-in link.</p>
           <label>
-            Password
-            <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
+            Email
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
           </label>
+          {invalidLink ? <p className="form-error">That sign-in link is invalid or expired.</p> : null}
+          {notice ? <p>{notice}</p> : null}
           {error ? <p className="form-error">{error}</p> : null}
           <button className="btn" type="submit">
-            Sign in
+            Email me a sign-in link
           </button>
         </form>
+        {passwordLogin ? (
+          <form className="admin-login" onSubmit={login}>
+            <label>
+              Password fallback
+              <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
+            </label>
+            <button className="btn" type="submit">
+              Sign in with password
+            </button>
+          </form>
+        ) : null}
       </main>
     );
   }

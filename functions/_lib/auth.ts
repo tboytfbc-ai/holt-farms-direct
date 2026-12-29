@@ -1,13 +1,35 @@
 const COOKIE = "hf_admin";
-const SESSION_MS = 12 * 60 * 60 * 1000;
+export const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
+export const SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
+export const MAGIC_LINK_MS = 15 * 60 * 1000;
 const MAX_FAILURES = 8;
 const WINDOW_MS = 15 * 60 * 1000;
+export const DEFAULT_ADMIN_EMAILS = ["sales@holtfarmsdirect.com", "tboytfbc@gmail.com"];
+export const LOGIN_LINK_MESSAGE = "If that email is allowed, a link was sent";
 
 function bytesToBase64(bytes: ArrayBuffer): string {
   const view = new Uint8Array(bytes);
   let binary = "";
   for (const value of view) binary += String.fromCharCode(value);
   return btoa(binary);
+}
+
+export function normalizeEmail(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+export function adminAllowlist(raw: string | undefined): string[] {
+  const source = raw?.trim() ? raw : DEFAULT_ADMIN_EMAILS.join(",");
+  return [...new Set(source.split(",").map(normalizeEmail).filter(Boolean))];
+}
+
+export function emailAllowed(email: string, rawAllowlist: string | undefined): boolean {
+  const normalized = normalizeEmail(email);
+  return adminAllowlist(rawAllowlist).includes(normalized);
+}
+
+function bytesToBase64Url(bytes: ArrayBuffer): string {
+  return bytesToBase64(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
 async function hmac(secret: string, value: string): Promise<string> {
@@ -59,6 +81,34 @@ export async function createSessionValue(secret: string): Promise<string> {
   const payload = String(expires);
   const signature = await hmac(secret, payload);
   return `${payload}.${signature}`;
+}
+
+export async function hashToken(token: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return bytesToBase64Url(digest);
+}
+
+export async function createMagicToken(secret: string): Promise<{ token: string; expiresAt: number }> {
+  const nonce = bytesToBase64Url(crypto.getRandomValues(new Uint8Array(32)).buffer);
+  const expiresAt = Date.now() + MAGIC_LINK_MS;
+  const payload = `${nonce}.${expiresAt}`;
+  const signature = await hmac(secret, payload);
+  return { token: `${payload}.${signature}`, expiresAt };
+}
+
+export async function readMagicToken(
+  token: string,
+  secret: string,
+): Promise<{ expiresAt: number } | null> {
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+  const [nonce, expires, signature] = parts;
+  if (!nonce || !expires || !signature) return null;
+  const expiresAt = Number(expires);
+  if (!Number.isFinite(expiresAt) || expiresAt < Date.now()) return null;
+  const expected = await hmac(secret, `${nonce}.${expires}`);
+  if (!timingSafeEqual(signature, expected)) return null;
+  return { expiresAt };
 }
 
 export async function readSession(request: Request, secret: string | undefined): Promise<boolean> {

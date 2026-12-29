@@ -1,7 +1,14 @@
 import {
+  LOGIN_LINK_MESSAGE,
+  SESSION_MAX_AGE_SECONDS,
   clearLoginFailures,
   clearSessionCookie,
+  createMagicToken,
   createSessionValue,
+  emailAllowed,
+  hashToken,
+  normalizeEmail,
+  readMagicToken,
   readSession,
   recordLoginFailure,
   sessionCookie,
@@ -10,6 +17,7 @@ import {
 } from "../../_lib/auth";
 import { dollarsToCents, loadCatalog } from "../../_lib/catalog";
 import { clientIp, json } from "../../_lib/http";
+import { sendRelay } from "../../_lib/relay";
 import type { CatalogCut, CatalogFreezer, CatalogProduct, ItemStatus } from "../../../shared/catalog";
 
 async function requireAdmin(request: Request, env: Env): Promise<Response | null> {
@@ -26,9 +34,71 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const url = new URL(request.url);
   const path = url.pathname.replace(/^\/api\/admin\/?/, "");
 
+  if (path === "login-link" && request.method === "POST") {
+    const generic = json({ message: LOGIN_LINK_MESSAGE });
+    if (!env.SESSION_SECRET || !env.DB) return generic;
+    const ip = clientIp(request);
+    if (await tooManyLogins(env.DB, ip)) return generic;
+    await recordLoginFailure(env.DB, ip);
+    const body = (await request.json().catch(() => ({}))) as { email?: string };
+    const email = normalizeEmail(String(body.email ?? ""));
+    if (!email || !emailAllowed(email, env.ADMIN_EMAILS)) return generic;
+
+    const { token, expiresAt } = await createMagicToken(env.SESSION_SECRET);
+    const tokenHash = await hashToken(token);
+    await env.DB.prepare(
+      "INSERT INTO admin_login_tokens (token_hash, email, expires_at, used_at, created_at) VALUES (?, ?, ?, NULL, ?)",
+    )
+      .bind(tokenHash, email, expiresAt, Date.now())
+      .run();
+
+    const origin = new URL(request.url).origin;
+    const link = `${origin}/api/admin/verify?token=${encodeURIComponent(token)}`;
+    await sendRelay(env, {
+      subject: "Holt Farms admin sign-in link",
+      email,
+      signInUrl: link,
+      expiresInMinutes: 15,
+      notes: `Open this single-use sign-in link within 15 minutes: ${link}`,
+    });
+    return generic;
+  }
+
+  if (path === "verify" && request.method === "GET") {
+    const fail = new Response(null, {
+      status: 302,
+      headers: { Location: "/admin/?signin=invalid" },
+    });
+    if (!env.SESSION_SECRET || !env.DB) return fail;
+    const token = url.searchParams.get("token") ?? "";
+    const parsed = await readMagicToken(token, env.SESSION_SECRET);
+    if (!parsed) return fail;
+    const tokenHash = await hashToken(token);
+    const row = await env.DB.prepare(
+      "SELECT token_hash, expires_at, used_at FROM admin_login_tokens WHERE token_hash = ?",
+    )
+      .bind(tokenHash)
+      .first<{ token_hash: string; expires_at: number; used_at: number | null }>();
+    if (!row || row.used_at || row.expires_at < Date.now()) return fail;
+    const consumed = await env.DB.prepare(
+      "UPDATE admin_login_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at >= ?",
+    )
+      .bind(Date.now(), tokenHash, Date.now())
+      .run();
+    if (!consumed.meta.changes) return fail;
+    const session = await createSessionValue(env.SESSION_SECRET);
+    return new Response(null, {
+      status: 302,
+      headers: {
+        Location: "/admin/",
+        "Set-Cookie": sessionCookie(request, session, SESSION_MAX_AGE_SECONDS),
+      },
+    });
+  }
+
   if (path === "login" && request.method === "POST") {
     if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) {
-      return json({ error: "Admin login is not configured." }, 503);
+      return json({ error: "Password login is not enabled." }, 404);
     }
     const ip = clientIp(request);
     if (await tooManyLogins(env.DB, ip)) return json({ error: "Too many login attempts. Try again later." }, 429);
@@ -43,7 +113,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     return json(
       { ok: true },
       200,
-      { "set-cookie": sessionCookie(request, session, 12 * 60 * 60) },
+      { "set-cookie": sessionCookie(request, session, SESSION_MAX_AGE_SECONDS) },
     );
   }
 
@@ -53,7 +123,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
   if (path === "session" && request.method === "GET") {
     const ok = await readSession(request, env.SESSION_SECRET);
-    return json({ authenticated: ok });
+    return json({ authenticated: ok, passwordLogin: Boolean(env.ADMIN_PASSWORD) });
   }
 
   const denied = await requireAdmin(request, env);
