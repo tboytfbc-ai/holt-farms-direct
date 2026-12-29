@@ -12,6 +12,7 @@ export type CatalogProduct = {
   name: string;
   weightLabel: string;
   price: number;
+  description: string;
   contents: string[];
   cutMix: CutMixItem[];
   photo: string | null;
@@ -59,11 +60,41 @@ export const DEFAULT_CATALOG: Catalog = {
   source: "fallback",
   products: [
     {
+      id: "sampler-box",
+      kind: "box",
+      name: "Sampler Box",
+      weightLabel: "~17 lbs",
+      price: 277,
+      description:
+        "Try one of everything. About 17 lb with a package of every cut, so you can find your favorites before buying more.",
+      contents: [
+        "2 lb ground beef",
+        "1 lb stew meat",
+        "2.5 lb chuck roast",
+        "2.5 lb round roast",
+        "1.5 lb short ribs",
+        "2.5 lb brisket piece",
+        "1.5 lb flank steak",
+        "1 lb sirloin steak",
+        "1 lb New York strip",
+        "1 lb ribeye",
+        "8 oz filet mignon",
+      ],
+      cutMix: [],
+      photo: "/images/products/freezer-filler.webp",
+      inventory: null,
+      status: "available",
+      sortOrder: 5,
+      depositPercent: null,
+      depositAmount: null,
+    },
+    {
       id: "starter-box",
       kind: "box",
       name: "Starter Box",
       weightLabel: "5 lbs",
       price: 49,
+      description: "",
       contents: ["5 lbs ground beef"],
       cutMix: [],
       photo: "/images/products/starter-box.webp",
@@ -79,6 +110,7 @@ export const DEFAULT_CATALOG: Catalog = {
       name: "Hamburger Box",
       weightLabel: "10 lbs",
       price: 95,
+      description: "",
       contents: ["10 lbs ground beef"],
       cutMix: [],
       photo: "/images/products/hamburger-box.webp",
@@ -94,6 +126,7 @@ export const DEFAULT_CATALOG: Catalog = {
       name: "Family Box",
       weightLabel: "15 lbs",
       price: 179,
+      description: "",
       contents: ["10 lbs ground beef", "3 lbs roasts", "2 lbs steaks"],
       cutMix: [],
       photo: "/images/products/family-box.webp",
@@ -109,6 +142,7 @@ export const DEFAULT_CATALOG: Catalog = {
       name: "Grill Master's Box",
       weightLabel: "15 lbs",
       price: 249,
+      description: "",
       contents: ["7 lbs ground beef", "8 lbs assorted steaks"],
       cutMix: [],
       photo: "/images/products/grill-masters-box.webp",
@@ -124,6 +158,7 @@ export const DEFAULT_CATALOG: Catalog = {
       name: "Freezer Filler",
       weightLabel: "30 lbs",
       price: 379,
+      description: "",
       contents: ["18 lbs ground beef", "6 lbs roasts", "4 lbs steaks", "2 lbs specialty cuts"],
       cutMix: [],
       photo: "/images/products/freezer-filler.webp",
@@ -139,6 +174,7 @@ export const DEFAULT_CATALOG: Catalog = {
       name: "Homestead Box",
       weightLabel: "60 lbs",
       price: 759,
+      description: "",
       contents: ["30 lbs ground beef", "12 lbs steaks", "12 lbs roasts", "6 lbs specialty cuts"],
       cutMix: [],
       photo: "/images/products/homestead-box.webp",
@@ -154,6 +190,7 @@ export const DEFAULT_CATALOG: Catalog = {
       name: "Quarter Beef",
       weightLabel: "~125 lbs",
       price: 1625,
+      description: "",
       contents: ["Approximate cut mix for a quarter share"],
       cutMix: [
         { label: "Ground beef", amount: "66 lb" },
@@ -174,6 +211,7 @@ export const DEFAULT_CATALOG: Catalog = {
       name: "Half Beef",
       weightLabel: "~250 lbs",
       price: 3250,
+      description: "",
       contents: ["Approximate cut mix for a half share"],
       cutMix: [
         { label: "Ground beef", amount: "132 lb" },
@@ -194,6 +232,7 @@ export const DEFAULT_CATALOG: Catalog = {
       name: "Three-Quarter Beef",
       weightLabel: "~375 lbs",
       price: 4875,
+      description: "",
       contents: ["Approximate cut mix for a three-quarter share"],
       cutMix: [
         { label: "Ground beef", amount: "198 lb" },
@@ -214,6 +253,7 @@ export const DEFAULT_CATALOG: Catalog = {
       name: "Whole Beef",
       weightLabel: "~500 lbs",
       price: 6250,
+      description: "",
       contents: ["Approximate cut mix for a whole share"],
       cutMix: [
         { label: "Ground beef", amount: "264 lb" },

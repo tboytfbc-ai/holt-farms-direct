@@ -152,14 +152,15 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       for (const product of body.products) {
         await env.DB.prepare(
           `INSERT INTO products (
-            id, kind, name, weight_label, price_cents, contents_json, cut_mix_json, photo,
+            id, kind, name, weight_label, price_cents, description, contents_json, cut_mix_json, photo,
             inventory, status, sort_order, deposit_percent, deposit_cents
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT(id) DO UPDATE SET
             kind = excluded.kind,
             name = excluded.name,
             weight_label = excluded.weight_label,
             price_cents = excluded.price_cents,
+            description = excluded.description,
             contents_json = excluded.contents_json,
             cut_mix_json = excluded.cut_mix_json,
             photo = excluded.photo,
@@ -175,6 +176,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
             product.name,
             product.weightLabel,
             dollarsToCents(product.price),
+            product.description ?? "",
             JSON.stringify(product.contents ?? []),
             JSON.stringify(product.cutMix ?? []),
             product.photo?.trim() ?? "",
