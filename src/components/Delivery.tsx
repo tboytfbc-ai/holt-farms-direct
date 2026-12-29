@@ -15,9 +15,9 @@ export function Delivery() {
       <div className="delivery-card">
         <IconMapPin />
         <span className="eyebrow">Pickup</span>
-        <h3>Save up to $500 with pickup</h3>
+        <h3>Save up to $480 with pickup</h3>
         <p>
-          Save $125 on a quarter, $250 on a half, $375 on a three-quarter or $500 on a whole. Pickup
+          Save $120 on a quarter, $240 on a half, $360 on a three-quarter or $480 on a whole. Pickup
           is in Laclede County near Richland, Missouri. We’ll confirm the time and exact location
           with you.
         </p>

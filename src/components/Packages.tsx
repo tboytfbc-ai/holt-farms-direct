@@ -26,7 +26,7 @@ export function Packages({
         <span className="eyebrow">Beef packages</span>
         <h2>Start with a quarter.</h2>
         <p>
-          Each quarter includes 130 lb of beef. A half doubles the pounds in each category, a
+          Each quarter includes 125 lb of beef. A half doubles the pounds in each category, a
           three-quarter triples them and a whole includes four quarters. Assorted boneless steaks,
           such as ribeye, New York strip, filet and sirloin, come in a mix of thicknesses, plus
           ground beef in vacuum-sealed 1 lb packs.
@@ -46,7 +46,7 @@ export function Packages({
           aria-pressed={handoff === "pickup"}
           onClick={() => onHandoffChange("pickup")}
         >
-          Pickup (Save $125–$500)
+          Pickup (Save $120–$480)
         </button>
       </div>
 
@@ -104,7 +104,7 @@ export function Packages({
 
       <p className="fine">
         Holt Farms Direct sells complete packages. Processing and packaging are included. Delivery
-        prices cover scheduled stops on approved routes. Save $125 per quarter with pickup in
+        prices cover scheduled stops on approved routes. Save $120 per quarter with pickup in
         Laclede County near Richland, Missouri. Applicable tax is extra.
       </p>
 

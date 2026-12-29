@@ -36,7 +36,7 @@ export function Hero({ onRequestPackage }: HeroProps) {
           <IconTruck size={20} /> Scheduled delivery included
         </span>
         <span>
-          <IconPackageCheck size={20} /> Save up to $500 with pickup
+          <IconPackageCheck size={20} /> Save up to $480 with pickup
         </span>
       </div>
     </>
