@@ -13,6 +13,7 @@ const HASH_REDIRECTS: Record<string, string> = {
   cuts: "/cuts",
   faq: "/faq",
   "freezer-addon": "/bulk",
+  freezer: "/bulk",
   "how-it-works": "/#about",
   "our-family": "/#about",
   order: "/boxes#order",

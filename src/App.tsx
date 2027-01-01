@@ -12,6 +12,7 @@ import { OrderForm } from "./components/OrderForm";
 import { Shares } from "./components/Shares";
 import { Shop } from "./components/Shop";
 import { ShopSwitch } from "./components/ShopSwitch";
+import { TrustStrip } from "./components/TrustStrip";
 import { fetchCatalog, type PublicCatalog } from "./catalogClient";
 import { DEFAULT_CATALOG } from "../shared/catalog";
 import { MAX_BOX_QTY, quoteOrder } from "../shared/pricing";
@@ -107,6 +108,7 @@ export default function App({ page }: { page: SitePage }) {
             <div id="choices">
               <ChoiceCards />
             </div>
+            <TrustStrip />
             <Family />
             <section className="section faq-teaser">
               <div className="section-head">

@@ -294,7 +294,7 @@ nav[aria-label="Primary"] a:hover {
   color: var(--deep);
 }
 
-.choice-copy span {
+.choice-copy span:not(.btn) {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.35;
@@ -303,6 +303,7 @@ nav[aria-label="Primary"] a:hover {
 .choice-copy .btn {
   margin-top: 6px;
   align-self: flex-start;
+  color: #fff;
 }
 
 .shop-switch {
@@ -1252,11 +1253,19 @@ footer {
   }
 
   .hero-short {
-    min-height: 240px;
+    min-height: 210px;
   }
 
   .hero-short .hero-inner {
-    padding: 36px 20px 28px;
+    padding: 28px 20px 24px;
+  }
+
+  .hero-short h1 {
+    font-size: 32px;
+  }
+
+  .hero-short p {
+    font-size: 16px;
   }
 
   .trust {

@@ -13,10 +13,18 @@ if (!root) {
   throw new Error("Root element #root was not found.");
 }
 
-const redirect = legacyHashRedirect(window.location.pathname, window.location.hash);
-if (redirect) {
+function applyLegacyRedirect() {
+  const redirect = legacyHashRedirect(window.location.pathname, window.location.hash);
+  if (!redirect) return false;
   window.location.replace(redirect);
-} else {
+  return true;
+}
+
+window.addEventListener("hashchange", () => {
+  applyLegacyRedirect();
+});
+
+if (!applyLegacyRedirect()) {
   const page = pageFromPath(window.location.pathname);
   createRoot(root).render(
     <StrictMode>
