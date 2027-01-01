@@ -1762,7 +1762,8 @@ body:has(.order-bar) {
   color: var(--ink);
 }
 
-.subscribe-email input {
+.subscribe-email input,
+.subscribe-email textarea {
   border: 1px solid var(--line);
   border-radius: 5px;
   padding: 10px 12px;

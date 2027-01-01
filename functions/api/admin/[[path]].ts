@@ -235,6 +235,14 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     return json(await loadCatalog(env.DB));
   }
 
+  if (path === "waitlist" && request.method === "GET") {
+    if (!env.DB) return json({ entries: [] });
+    const result = await env.DB.prepare(
+      "SELECT * FROM subscription_waitlist ORDER BY created_at DESC",
+    ).all();
+    return json({ entries: result.results });
+  }
+
   if (path === "orders" && request.method === "GET") {
     if (!env.DB) return json({ orders: [] });
     const status = url.searchParams.get("status");

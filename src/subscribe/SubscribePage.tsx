@@ -39,9 +39,14 @@ export function SubscribePage() {
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [errorCutId, setErrorCutId] = useState("");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [notes, setNotes] = useState("");
+  const [botField, setBotField] = useState("");
   const [joined, setJoined] = useState(false);
-  const [manageNotice, setManageNotice] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     void fetchCatalog().then((catalog) => setCuts(catalog.cuts));
@@ -77,6 +82,7 @@ export function SubscribePage() {
     setError("");
     setErrorCutId("");
     setJoined(false);
+    setSubmitError("");
   }
 
   function bump(cutId: string, delta: number) {
@@ -97,10 +103,35 @@ export function SubscribePage() {
     setJoined(false);
   }
 
-  function joinWaitlist(event: FormEvent) {
+  async function joinWaitlist(event: FormEvent) {
     event.preventDefault();
-    if (!canJoin) return;
-    setJoined(true);
+    if (!canJoin || submitting) return;
+    setSubmitting(true);
+    setSubmitError("");
+    try {
+      const response = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          phone,
+          notes,
+          plan,
+          botField,
+          cuts: Object.entries(quantities)
+            .filter(([, lb]) => lb > 0)
+            .map(([id, lb]) => ({ id, lb })),
+        }),
+      });
+      const data = (await response.json()) as { error?: string; message?: string };
+      if (!response.ok) throw new Error(data.error || "The waitlist request could not be sent.");
+      setJoined(true);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "The waitlist request could not be sent.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -304,22 +335,66 @@ export function SubscribePage() {
                 </p>
                 {joined ? (
                   <p className="cut-feedback" role="status">
-                    Preview confirmation: you are on the waitlist mock. Nothing was charged and no card was saved.
+                    You're on the list — we'll reach out before the first box
                   </p>
                 ) : (
-                  <form onSubmit={joinWaitlist}>
+                  <form onSubmit={(event) => void joinWaitlist(event)}>
+                    <p className="bot-field">
+                      <label>
+                        Don't fill this out:{" "}
+                        <input
+                          name="bot-field"
+                          value={botField}
+                          onChange={(event) => setBotField(event.target.value)}
+                          tabIndex={-1}
+                          autoComplete="off"
+                        />
+                      </label>
+                    </p>
                     <label className="subscribe-email">
-                      Email for the waitlist preview
+                      Name
+                      <input
+                        type="text"
+                        value={name}
+                        onChange={(event) => setName(event.target.value)}
+                        autoComplete="name"
+                        required
+                      />
+                    </label>
+                    <label className="subscribe-email">
+                      Email
                       <input
                         type="email"
                         value={email}
                         onChange={(event) => setEmail(event.target.value)}
-                        placeholder="you@example.com"
+                        autoComplete="email"
                         required
                       />
                     </label>
-                    <button type="submit" className="btn full" disabled={!canJoin}>
-                      Join the waitlist (preview)
+                    <label className="subscribe-email">
+                      Phone (optional)
+                      <input
+                        type="tel"
+                        value={phone}
+                        onChange={(event) => setPhone(event.target.value)}
+                        autoComplete="tel"
+                      />
+                    </label>
+                    <label className="subscribe-email">
+                      Note
+                      <textarea
+                        value={notes}
+                        onChange={(event) => setNotes(event.target.value)}
+                        rows={3}
+                      />
+                    </label>
+                    {submitError ? (
+                      <p className="cut-feedback cut-error" role="alert">
+                        {submitError}
+                      </p>
+                    ) : null}
+                    <button type="submit" className="btn full" disabled={!canJoin || submitting}>
+                      {submitting ? "Sending…" : "Join the waitlist"}
                     </button>
                   </form>
                 )}
@@ -359,41 +434,8 @@ export function SubscribePage() {
         <section className="section">
           <div className="section-head">
             <span className="eyebrow">Manage my box</span>
-            <h2>Preview controls only.</h2>
-            <p>These buttons do not change a real subscription. Next cutoff: {cutoff}.</p>
-          </div>
-          <div className="manage-panel share-card">
-            <div className="share-body">
-              <p className="fine">Labeled preview. Skip, pause, and change box are mock actions.</p>
-              <div className="manage-actions">
-                <button
-                  type="button"
-                  className="btn outline"
-                  onClick={() => setManageNotice(`Preview: skip this month would lock on ${cutoff}.`)}
-                >
-                  Skip this month
-                </button>
-                <button
-                  type="button"
-                  className="btn outline"
-                  onClick={() => setManageNotice(`Preview: pause would take effect after the ${cutoff} cutoff.`)}
-                >
-                  Pause
-                </button>
-                <button
-                  type="button"
-                  className="btn outline"
-                  onClick={() => setManageNotice(`Preview: change box would lock on ${cutoff}.`)}
-                >
-                  Change box
-                </button>
-              </div>
-              {manageNotice ? (
-                <p className="cut-feedback" role="status">
-                  {manageNotice}
-                </p>
-              ) : null}
-            </div>
+            <h2>Available once subscriptions start.</h2>
+            <p>Skip, pause, and change-box controls will open after billing is connected. Next cutoff: {cutoff}.</p>
           </div>
         </section>
       </main>
@@ -403,7 +445,7 @@ export function SubscribePage() {
           <strong>
             {formatLb(weight)} · {money(dueCents)} / month
           </strong>
-          <span>{canJoin ? "Ready for the waitlist preview" : "Need 10 lb or $100"}</span>
+          <span>{canJoin ? "Ready to join the waitlist" : "Need 10 lb or $100"}</span>
         </div>
         <button
           type="button"

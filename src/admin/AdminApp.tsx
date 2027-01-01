@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Catalog, CatalogProduct, ItemStatus } from "../../shared/catalog";
 import { formatMoney } from "../money";
-import { SubscribersPreview } from "./SubscribersPreview";
+import { WaitlistPanel } from "./WaitlistPanel";
 
 type OrderRow = {
   id: string;
@@ -176,7 +176,7 @@ export function AdminApp() {
             ["cuts", "cuts"],
             ["freezers", "freezers"],
             ["orders", "orders"],
-            ["subscribers", "Subscribers (preview)"],
+            ["subscribers", "Waitlist (billing not live yet)"],
           ] as const
         ).map(([item, label]) => (
           <button key={item} type="button" className={tab === item ? "active" : ""} onClick={() => setTab(item)}>
@@ -503,7 +503,7 @@ export function AdminApp() {
         </section>
       ) : null}
 
-      {tab === "subscribers" ? <SubscribersPreview cuts={catalog.cuts} /> : null}
+      {tab === "subscribers" ? <WaitlistPanel cuts={catalog.cuts} /> : null}
 
       {tab === "orders" ? (
         <section className="admin-panel">
