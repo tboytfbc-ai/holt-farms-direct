@@ -1,0 +1,409 @@
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { DEFAULT_CATALOG, isOrderable, type CatalogCut } from "../../shared/catalog";
+import {
+  boxCents,
+  boxWeight,
+  centsToDollars,
+  changeCut,
+  commitmentCents,
+  earlyCancelRepayCents,
+  formatCutoffDate,
+  formatLb,
+  isPackageCut,
+  lineCents,
+  meetsMinimum,
+  minimumMessage,
+  monthlySavingsCents,
+  nextCutoffDate,
+  packageLb,
+  premiumWeight,
+  SUBSCRIPTION_TEMPLATES,
+  togglePackage,
+  type BoxQuantities,
+  type PlanId,
+} from "../../shared/subscription";
+import { fetchCatalog } from "../catalogClient";
+import { Footer } from "../components/Footer";
+import { Header } from "../components/Header";
+import { formatMoney } from "../money";
+
+function money(cents: number): string {
+  return formatMoney(centsToDollars(cents));
+}
+
+export function SubscribePage() {
+  const [cuts, setCuts] = useState<CatalogCut[]>(DEFAULT_CATALOG.cuts);
+  const [quantities, setQuantities] = useState<BoxQuantities>({});
+  const [plan, setPlan] = useState<PlanId>("monthly");
+  const [templateId, setTemplateId] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [email, setEmail] = useState("");
+  const [joined, setJoined] = useState(false);
+  const [manageNotice, setManageNotice] = useState("");
+
+  useEffect(() => {
+    void fetchCatalog().then((catalog) => setCuts(catalog.cuts));
+  }, []);
+
+  const monthlyCents = boxCents(cuts, quantities);
+  const weight = boxWeight(quantities);
+  const commitCents = commitmentCents(monthlyCents);
+  const savingsCents = monthlySavingsCents(monthlyCents);
+  const dueCents = plan === "commitment" ? commitCents : monthlyCents;
+  const minMessage = minimumMessage(weight, monthlyCents);
+  const canJoin = meetsMinimum(weight, monthlyCents) && weight > 0;
+  const cutoff = formatCutoffDate(nextCutoffDate());
+  const premiumLb = premiumWeight(quantities);
+
+  const lines = useMemo(
+    () =>
+      cuts
+        .filter((cut) => (quantities[cut.id] ?? 0) > 0)
+        .map((cut) => ({
+          cut,
+          lb: quantities[cut.id] ?? 0,
+          cents: lineCents(cut.pricePerLb, quantities[cut.id] ?? 0),
+        })),
+    [cuts, quantities],
+  );
+
+  function loadTemplate(id: string) {
+    const template = SUBSCRIPTION_TEMPLATES.find((item) => item.id === id);
+    if (!template) return;
+    setTemplateId(id);
+    setQuantities({ ...template.cuts });
+    setError("");
+    setJoined(false);
+  }
+
+  function bump(cutId: string, delta: number) {
+    const result = changeCut(cuts, quantities, cutId, delta);
+    setQuantities(result.quantities);
+    setError(result.error ?? "");
+    setTemplateId(null);
+    setJoined(false);
+  }
+
+  function toggle(cutId: string) {
+    const result = togglePackage(cuts, quantities, cutId);
+    setQuantities(result.quantities);
+    setError(result.error ?? "");
+    setTemplateId(null);
+    setJoined(false);
+  }
+
+  function joinWaitlist(event: FormEvent) {
+    event.preventDefault();
+    if (!canJoin) return;
+    setJoined(true);
+  }
+
+  return (
+    <>
+      <Header homeHref="/" subscribePage />
+      <main className="subscribe-page">
+        <div className="preview-banner" role="status">
+          Preview: subscriptions are coming soon. Online billing isn't connected yet, so no cards will be charged.
+        </div>
+
+        <section className="section subscribe-hero">
+          <div className="section-head">
+            <span className="eyebrow">Monthly Box</span>
+            <h1>Build a monthly beef box.</h1>
+            <p>
+              Start from a template or pick cuts by the pound. Prices come from the current cut list, so they stay
+              in sync with the shop.
+            </p>
+          </div>
+        </section>
+
+        <section className="section subscribe-templates">
+          <div className="section-head">
+            <span className="eyebrow">Starter templates</span>
+            <h2>Load a box, then edit it.</h2>
+          </div>
+          <div className="share-grid subscribe-template-grid">
+            {SUBSCRIPTION_TEMPLATES.map((template) => {
+              const cents = boxCents(cuts, template.cuts);
+              return (
+                <article key={template.id} className={`share-card${templateId === template.id ? " selected" : ""}`}>
+                  <div className="share-header">
+                    <h3>{template.name}</h3>
+                    <div>{template.weightLabel}</div>
+                  </div>
+                  <div className="share-body">
+                    <p>{template.blurb}</p>
+                    <ul className="contents-list">
+                      {Object.entries(template.cuts).map(([cutId, lb]) => {
+                        const cut = cuts.find((item) => item.id === cutId);
+                        return (
+                          <li key={cutId}>
+                            {formatLb(lb)} {cut?.name.toLowerCase() ?? cutId}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <div className="quote">
+                      <strong>{money(cents)}</strong>
+                      <span>/ month</span>
+                    </div>
+                    <p className="fine">12-month plan: {money(commitmentCents(cents))} / month</p>
+                    <button type="button" className="btn full" onClick={() => loadTemplate(template.id)}>
+                      {templateId === template.id ? "Template loaded" : "Load template"}
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="section subscribe-builder">
+          <div className="subscribe-layout">
+            <div>
+              <div className="section-head left">
+                <span className="eyebrow">Custom box</span>
+                <h2>Pick your cuts.</h2>
+                <p>
+                  Use + and − in 1 lb steps. Brisket and flank are one package each, because those cuts are limited
+                  per animal.
+                </p>
+              </div>
+              <p className="fine cap-note">
+                Premium steaks (ribeye, New York strip, filet mignon) combined max 3 lb. Brisket max 1 package
+                (~2.5 lb). Flank max 1 package (~1.5 lb). Limited per animal.
+              </p>
+              {error ? (
+                <p className="cut-feedback cut-error" role="alert">
+                  {error}
+                </p>
+              ) : null}
+              <div className="cuts-list subscribe-cuts">
+                {cuts.map((cut) => {
+                  const lb = quantities[cut.id] ?? 0;
+                  const orderable = isOrderable(cut.status);
+                  const packaged = isPackageCut(cut.id);
+                  return (
+                    <div key={cut.id} className="cut-card subscribe-cut">
+                      <span>
+                        <strong>{cut.name}</strong>
+                        <em>{formatMoney(cut.pricePerLb)} per lb</em>
+                        {lb > 0 ? (
+                          <em className="cut-in-order">
+                            {formatLb(lb)} · {money(lineCents(cut.pricePerLb, lb))}
+                          </em>
+                        ) : null}
+                      </span>
+                      {packaged ? (
+                        <button
+                          type="button"
+                          className={lb > 0 ? "btn" : "btn outline"}
+                          disabled={!orderable}
+                          onClick={() => toggle(cut.id)}
+                        >
+                          {lb > 0 ? "Remove package" : `Add 1 package (~${packageLb(cut.id)} lb)`}
+                        </button>
+                      ) : (
+                        <div className="stepper">
+                          <button
+                            type="button"
+                            className="btn outline"
+                            disabled={!orderable || lb <= 0}
+                            onClick={() => bump(cut.id, -1)}
+                            aria-label={`Remove 1 lb ${cut.name}`}
+                          >
+                            −
+                          </button>
+                          <span aria-live="polite">{formatLb(lb)}</span>
+                          <button
+                            type="button"
+                            className="btn"
+                            disabled={!orderable}
+                            onClick={() => bump(cut.id, 1)}
+                            aria-label={`Add 1 lb ${cut.name}`}
+                          >
+                            +
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <aside id="waitlist" className="subscribe-summary share-card">
+              <div className="share-header">
+                <h3>Monthly summary</h3>
+                <div>{formatLb(weight)} selected</div>
+              </div>
+              <div className="share-body">
+                {lines.length === 0 ? <p>Add cuts to see your monthly total.</p> : null}
+                <ul className="summary-lines">
+                  {lines.map((line) => (
+                    <li key={line.cut.id}>
+                      <span>
+                        {formatLb(line.lb)} {line.cut.name}
+                      </span>
+                      <strong>{money(line.cents)}</strong>
+                    </li>
+                  ))}
+                </ul>
+                <p className="fine">Premium steaks: {formatLb(premiumLb)} of 3 lb</p>
+                <div className="switch plan-switch" role="group" aria-label="Subscription plan">
+                  <button type="button" aria-pressed={plan === "monthly"} onClick={() => setPlan("monthly")}>
+                    Month-to-month
+                  </button>
+                  <button type="button" aria-pressed={plan === "commitment"} onClick={() => setPlan("commitment")}>
+                    12-month
+                  </button>
+                </div>
+                <div className="plan-prices">
+                  <p>
+                    Month-to-month: <strong>{money(monthlyCents)}</strong>
+                  </p>
+                  <p>
+                    12-month: <strong>{money(commitCents)}</strong>
+                  </p>
+                  <p>
+                    Monthly savings: <strong>{money(savingsCents)}</strong>
+                  </p>
+                </div>
+                {plan === "commitment" ? (
+                  <div className="terms">
+                    <p>
+                      Change cuts monthly, but not below your starting box size. Up to 2 skipped months a year,
+                      and each skip extends the term. Cancel early and repay the discount received so far. After 5
+                      months that is 5 × monthly savings, currently {money(earlyCancelRepayCents(monthlyCents, 5))}.
+                      The plan renews at the discount unless you switch to month-to-month.
+                    </p>
+                  </div>
+                ) : (
+                  <p className="fine">Month-to-month stays at the regular cut-list price.</p>
+                )}
+                {minMessage ? (
+                  <p className="cut-feedback" role="status">
+                    {minMessage}
+                  </p>
+                ) : (
+                  <p className="fine">This box meets the 10 lb or $100 minimum.</p>
+                )}
+                <p className="quote">
+                  <strong>{money(dueCents)}</strong>
+                  <span>/ month</span>
+                </p>
+                {joined ? (
+                  <p className="cut-feedback" role="status">
+                    Preview confirmation: you are on the waitlist mock. Nothing was charged and no card was saved.
+                  </p>
+                ) : (
+                  <form onSubmit={joinWaitlist}>
+                    <label className="subscribe-email">
+                      Email for the waitlist preview
+                      <input
+                        type="email"
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        placeholder="you@example.com"
+                        required
+                      />
+                    </label>
+                    <button type="submit" className="btn full" disabled={!canJoin}>
+                      Join the waitlist (preview)
+                    </button>
+                  </form>
+                )}
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section className="section how">
+          <div className="section-head">
+            <span className="eyebrow">How it works</span>
+            <h2>A monthly box, farm pickup.</h2>
+          </div>
+          <div className="steps subscribe-steps">
+            <article className="step">
+              <h3>Build your box</h3>
+              <p>Choose a template or pick cuts. The monthly total updates as you go.</p>
+            </article>
+            <article className="step">
+              <h3>Edits lock on the 15th</h3>
+              <p>Edits and skips lock on the 15th each month. Next cutoff: {cutoff}.</p>
+            </article>
+            <article className="step">
+              <h3>Pickup day</h3>
+              <p>The box is processed and ready on monthly farm pickup day. Free farm pickup.</p>
+            </article>
+            <article className="step">
+              <h3>Billed on the 15th</h3>
+              <p>
+                Once billing is live, the box is billed on the 15th. Weight differences settle as a credit or
+                charge on next month's bill. Delivery options for subscribers are coming soon.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section className="section">
+          <div className="section-head">
+            <span className="eyebrow">Manage my box</span>
+            <h2>Preview controls only.</h2>
+            <p>These buttons do not change a real subscription. Next cutoff: {cutoff}.</p>
+          </div>
+          <div className="manage-panel share-card">
+            <div className="share-body">
+              <p className="fine">Labeled preview. Skip, pause, and change box are mock actions.</p>
+              <div className="manage-actions">
+                <button
+                  type="button"
+                  className="btn outline"
+                  onClick={() => setManageNotice(`Preview: skip this month would lock on ${cutoff}.`)}
+                >
+                  Skip this month
+                </button>
+                <button
+                  type="button"
+                  className="btn outline"
+                  onClick={() => setManageNotice(`Preview: pause would take effect after the ${cutoff} cutoff.`)}
+                >
+                  Pause
+                </button>
+                <button
+                  type="button"
+                  className="btn outline"
+                  onClick={() => setManageNotice(`Preview: change box would lock on ${cutoff}.`)}
+                >
+                  Change box
+                </button>
+              </div>
+              {manageNotice ? (
+                <p className="cut-feedback" role="status">
+                  {manageNotice}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer subscribePage />
+      <div className="order-bar subscribe-bar">
+        <div>
+          <strong>
+            {formatLb(weight)} · {money(dueCents)} / month
+          </strong>
+          <span>{canJoin ? "Ready for the waitlist preview" : "Need 10 lb or $100"}</span>
+        </div>
+        <button
+          type="button"
+          className="btn light"
+          disabled={!canJoin}
+          onClick={() => document.getElementById("waitlist")?.scrollIntoView({ behavior: "smooth" })}
+        >
+          Review box
+        </button>
+      </div>
+    </>
+  );
+}

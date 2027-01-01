@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Catalog, CatalogProduct, ItemStatus } from "../../shared/catalog";
 import { formatMoney } from "../money";
+import { SubscribersPreview } from "./SubscribersPreview";
 
 type OrderRow = {
   id: string;
@@ -34,7 +35,7 @@ export function AdminApp() {
   const [statusFilter, setStatusFilter] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("");
   const [freezerFilter, setFreezerFilter] = useState("");
-  const [tab, setTab] = useState<"packages" | "cuts" | "freezers" | "orders">("packages");
+  const [tab, setTab] = useState<"packages" | "cuts" | "freezers" | "orders" | "subscribers">("packages");
 
   async function refreshSession() {
     const response = await fetch("/api/admin/session");
@@ -169,9 +170,17 @@ export function AdminApp() {
         </button>
       </header>
       <nav className="admin-tabs">
-        {(["packages", "cuts", "freezers", "orders"] as const).map((item) => (
+        {(
+          [
+            ["packages", "packages"],
+            ["cuts", "cuts"],
+            ["freezers", "freezers"],
+            ["orders", "orders"],
+            ["subscribers", "Subscribers (preview)"],
+          ] as const
+        ).map(([item, label]) => (
           <button key={item} type="button" className={tab === item ? "active" : ""} onClick={() => setTab(item)}>
-            {item}
+            {label}
           </button>
         ))}
       </nav>
@@ -493,6 +502,8 @@ export function AdminApp() {
           </button>
         </section>
       ) : null}
+
+      {tab === "subscribers" ? <SubscribersPreview cuts={catalog.cuts} /> : null}
 
       {tab === "orders" ? (
         <section className="admin-panel">
