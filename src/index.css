@@ -251,6 +251,10 @@ nav[aria-label="Primary"] a:hover {
   font-size: 18px;
 }
 
+.hero-line-short {
+  display: none;
+}
+
 .choice-section {
   width: min(1240px, 100%);
   margin: 0 auto;
@@ -1253,19 +1257,66 @@ footer {
   }
 
   .hero-short {
-    min-height: 210px;
+    min-height: 0;
   }
 
   .hero-short .hero-inner {
-    padding: 28px 20px 24px;
+    padding: 16px 20px 14px;
   }
 
   .hero-short h1 {
-    font-size: 32px;
+    font-size: 26px;
+    letter-spacing: -0.6px;
+    line-height: 1.1;
   }
 
-  .hero-short p {
-    font-size: 16px;
+  .hero-line-full,
+  .hero-subtext {
+    display: none;
+  }
+
+  .hero-line-short {
+    display: inline;
+  }
+
+  .choice-section {
+    padding: 10px 12px 8px;
+  }
+
+  .choice-head {
+    margin-bottom: 8px;
+  }
+
+  .choice-head h2 {
+    font-size: 22px;
+    margin: 0;
+  }
+
+  .choice-grid {
+    gap: 8px;
+  }
+
+  .choice-card img {
+    height: 58px;
+  }
+
+  .choice-copy {
+    gap: 2px;
+    padding: 8px;
+  }
+
+  .choice-copy strong {
+    font-size: 15px;
+  }
+
+  .choice-copy span:not(.btn) {
+    display: none;
+  }
+
+  .choice-copy .btn {
+    margin-top: 4px;
+    padding: 7px 12px;
+    font-size: 14px;
   }
 
   .trust {
@@ -1338,6 +1389,19 @@ footer {
 
   .hero-inner {
     padding: 65px 22px;
+  }
+
+  .hero-short {
+    min-height: 0;
+  }
+
+  .hero-short .hero-inner {
+    padding: 14px 16px 12px;
+  }
+
+  .hero-short h1 {
+    letter-spacing: -0.4px;
+    font-size: 24px;
   }
 
   .hero-actions {
