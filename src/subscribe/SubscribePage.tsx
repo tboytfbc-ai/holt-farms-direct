@@ -10,6 +10,7 @@ import {
   formatCutoffDate,
   formatLb,
   isPackageCut,
+  isPremiumCut,
   lineCents,
   meetsMinimum,
   minimumMessage,
@@ -37,6 +38,7 @@ export function SubscribePage() {
   const [plan, setPlan] = useState<PlanId>("monthly");
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [errorCutId, setErrorCutId] = useState("");
   const [email, setEmail] = useState("");
   const [joined, setJoined] = useState(false);
   const [manageNotice, setManageNotice] = useState("");
@@ -73,6 +75,7 @@ export function SubscribePage() {
     setTemplateId(id);
     setQuantities({ ...template.cuts });
     setError("");
+    setErrorCutId("");
     setJoined(false);
   }
 
@@ -80,6 +83,7 @@ export function SubscribePage() {
     const result = changeCut(cuts, quantities, cutId, delta);
     setQuantities(result.quantities);
     setError(result.error ?? "");
+    setErrorCutId(result.error ? cutId : "");
     setTemplateId(null);
     setJoined(false);
   }
@@ -88,6 +92,7 @@ export function SubscribePage() {
     const result = togglePackage(cuts, quantities, cutId);
     setQuantities(result.quantities);
     setError(result.error ?? "");
+    setErrorCutId(result.error ? cutId : "");
     setTemplateId(null);
     setJoined(false);
   }
@@ -173,16 +178,12 @@ export function SubscribePage() {
                 Premium steaks (ribeye, New York strip, filet mignon) combined max 3 lb. Brisket max 1 package
                 (~2.5 lb). Flank max 1 package (~1.5 lb). Limited per animal.
               </p>
-              {error ? (
-                <p className="cut-feedback cut-error" role="alert">
-                  {error}
-                </p>
-              ) : null}
               <div className="cuts-list subscribe-cuts">
                 {cuts.map((cut) => {
                   const lb = quantities[cut.id] ?? 0;
                   const orderable = isOrderable(cut.status);
                   const packaged = isPackageCut(cut.id);
+                  const premiumBlocked = isPremiumCut(cut.id) && premiumLb >= 3;
                   return (
                     <div key={cut.id} className="cut-card subscribe-cut">
                       <span>
@@ -218,7 +219,7 @@ export function SubscribePage() {
                           <button
                             type="button"
                             className="btn"
-                            disabled={!orderable}
+                            disabled={!orderable || premiumBlocked}
                             onClick={() => bump(cut.id, 1)}
                             aria-label={`Add 1 lb ${cut.name}`}
                           >
@@ -226,6 +227,15 @@ export function SubscribePage() {
                           </button>
                         </div>
                       )}
+                      {error && errorCutId === cut.id ? (
+                        <p className="cut-feedback cut-error" role="alert">
+                          {error}
+                        </p>
+                      ) : premiumBlocked ? (
+                        <p className="cut-feedback" role="status">
+                          Premium steaks are at the 3 lb monthly limit.
+                        </p>
+                      ) : null}
                     </div>
                   );
                 })}
