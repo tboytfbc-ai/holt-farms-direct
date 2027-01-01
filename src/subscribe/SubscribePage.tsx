@@ -26,6 +26,7 @@ import {
 import { fetchCatalog } from "../catalogClient";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
+import { ShopSwitch } from "../components/ShopSwitch";
 import { formatMoney } from "../money";
 
 function money(cents: number): string {
@@ -136,11 +137,12 @@ export function SubscribePage() {
 
   return (
     <>
-      <Header homeHref="/" subscribePage />
+      <Header />
       <main className="subscribe-page">
         <div className="preview-banner" role="status">
           Preview: subscriptions are coming soon. Online billing isn't connected yet, so no cards will be charged.
         </div>
+        <ShopSwitch current="subscribe" />
 
         <section className="section subscribe-hero">
           <div className="section-head">
@@ -439,7 +441,7 @@ export function SubscribePage() {
           </div>
         </section>
       </main>
-      <Footer subscribePage />
+      <Footer />
       <div className="order-bar subscribe-bar">
         <div>
           <strong>

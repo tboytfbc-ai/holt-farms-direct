@@ -1,28 +1,16 @@
 import { IconPackageCheck, IconShieldCheck, IconSprout, IconTruck } from "./Icons";
 
-type HeroProps = {
-  onRequestPackage: () => void;
-};
-
-export function Hero({ onRequestPackage }: HeroProps) {
+export function Hero() {
   return (
     <>
-      <section id="top" className="hero">
+      <section id="top" className="hero hero-short">
         <div className="hero-inner">
           <div className="eyebrow gold">Laclede County · Central Missouri</div>
           <h1>{"Missouri beef.\nFrom our pasture\nto your freezer."}</h1>
           <p>
-            Family owned and operated in Central Missouri. Our cattle are grass raised and grain
-            finished for rich, delicious beef. Choose the package that fits your family.
+            Family owned and operated in Central Missouri. Grass raised, grain finished beef from
+            Holt Farms.
           </p>
-          <div className="hero-actions">
-            <button type="button" className="btn light" onClick={onRequestPackage}>
-              Request a Package
-            </button>
-            <a className="hero-link" href="#shop">
-              See the shop
-            </a>
-          </div>
         </div>
       </section>
       <div className="trust">
