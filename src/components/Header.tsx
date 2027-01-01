@@ -4,32 +4,23 @@ import { IconMenu } from "./Icons";
 
 type HeaderProps = {
   onRequestPackage?: () => void;
-  homeHref?: string;
-  subscribePage?: boolean;
 };
 
-export function Header({ onRequestPackage, homeHref = "#top", subscribePage = false }: HeaderProps) {
+export function Header({ onRequestPackage }: HeaderProps) {
   const [open, setOpen] = useState(false);
-  const links = [
-    ...NAV_LINKS.map((link) => ({
-      href: subscribePage ? `/${link.href}` : link.href,
-      label: link.label,
-    })),
-    { href: "/subscribe", label: "Monthly Box" },
-  ];
 
   function requestPackage() {
     if (onRequestPackage) {
       onRequestPackage();
       return;
     }
-    window.location.href = "/#order";
+    window.location.href = "/boxes#order";
   }
 
   return (
     <header className="header">
       <div className="nav">
-        <a href={homeHref} className="farm-logo" aria-label="Holt Farms home">
+        <a href="/" className="farm-logo" aria-label="Holt Farms home">
           <img
             src="/images/Holt-Farms-Name-Logo.png"
             alt="Holt Farms"
@@ -44,7 +35,7 @@ export function Header({ onRequestPackage, homeHref = "#top", subscribePage = fa
             className={open ? "open" : ""}
             aria-label="Primary"
           >
-            {links.map((link) => (
+            {NAV_LINKS.map((link) => (
               <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
                 {link.label}
               </a>

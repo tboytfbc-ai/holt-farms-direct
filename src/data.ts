@@ -79,10 +79,9 @@ export function faqsFromCatalog(catalog: Catalog): FaqItem[] {
 }
 
 export const NAV_LINKS = [
-  { href: "#shop", label: "Shop" },
-  { href: "#shares", label: "Shares" },
-  { href: "#cuts", label: "Cuts" },
-  { href: "#how-it-works", label: "How It Works" },
-  { href: "#our-family", label: "Our Family" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/boxes", label: "Beef Boxes" },
+  { href: "/bulk", label: "Bulk Beef" },
+  { href: "/cuts", label: "Pick Your Cuts" },
+  { href: "/subscribe", label: "Monthly Box" },
+  { href: "/faq", label: "FAQ" },
 ] as const;

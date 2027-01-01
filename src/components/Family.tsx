@@ -1,6 +1,6 @@
 export function Family() {
   return (
-    <section id="our-family" className="farm">
+    <section id="about" className="farm">
       <div
         className="farm-picture"
         role="img"

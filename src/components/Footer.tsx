@@ -1,12 +1,11 @@
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from "../data";
 
-export function Footer({ subscribePage = false }: { subscribePage?: boolean }) {
-  const prefix = subscribePage ? "/" : "";
+export function Footer() {
   return (
     <footer>
       <div className="footer-main">
         <div>
-          <a href={subscribePage ? "/" : "#top"} className="farm-logo-footer" aria-label="Holt Farms home">
+          <a href="/" className="farm-logo-footer" aria-label="Holt Farms home">
             <img src="/images/Holt-Farms-HF-Mark.png" alt="HF" width={180} height={180} />
           </a>
           <p className="farm-signature">Holt Farms</p>
@@ -22,15 +21,13 @@ export function Footer({ subscribePage = false }: { subscribePage?: boolean }) {
           </a>
         </div>
         <div className="footer-links">
-          <a href={`${prefix}#shop`}>Shop</a>
-          <a href={`${prefix}#shares`}>Shares</a>
-          <a href={`${prefix}#cuts`}>Cuts</a>
-          <a href={`${prefix}#freezer-addon`}>Freezer</a>
+          <a href="/boxes">Beef Boxes</a>
+          <a href="/bulk">Bulk Beef</a>
+          <a href="/cuts">Pick Your Cuts</a>
           <a href="/subscribe">Monthly Box</a>
-          <a href={`${prefix}#how-it-works`}>How It Works</a>
-          <a href={`${prefix}#our-family`}>Our Family</a>
-          <a href={`${prefix}#faq`}>FAQ</a>
-          <a href={`${prefix}#order`}>Request a Package</a>
+          <a href="/faq">FAQ</a>
+          <a href="/#about">Our Family</a>
+          <a href="/boxes#order">Request a Package</a>
         </div>
       </div>
       <div className="footer-bottom">
