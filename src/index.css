@@ -1643,7 +1643,202 @@ body:has(.order-bar) {
   color: #fff;
 }
 
+.preview-banner {
+  background: #f6ecd8;
+  color: #7a5420;
+  border-bottom: 1px solid #e3d3b0;
+  padding: 12px 24px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.preview-banner.compact {
+  border: 1px solid #e3d3b0;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.subscribe-page h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--green);
+  font-size: clamp(34px, 4vw, 53px);
+  font-weight: 500;
+  letter-spacing: -1.4px;
+}
+
+.subscribe-hero,
+.subscribe-templates,
+.subscribe-builder {
+  padding-top: 36px;
+  padding-bottom: 24px;
+}
+
+.section-head.left {
+  text-align: left;
+  margin-left: 0;
+}
+
+.subscribe-template-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.share-card.selected {
+  outline: 3px solid #cc9b56;
+}
+
+.subscribe-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.subscribe-summary {
+  position: sticky;
+  top: 110px;
+}
+
+.subscribe-cuts {
+  max-width: none;
+  margin: 0;
+}
+
+.subscribe-cut {
+  grid-template-columns: 1fr auto;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stepper .btn {
+  min-width: 44px;
+  padding: 8px 12px;
+}
+
+.stepper span {
+  min-width: 52px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.cap-note,
+.subscribe-summary .fine,
+.terms p {
+  font-size: 14px;
+}
+
+.summary-lines {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.summary-lines li,
+.plan-prices p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.plan-switch {
+  margin: 12px 0;
+  width: 100%;
+}
+
+.plan-switch button {
+  flex: 1;
+}
+
+.subscribe-email {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+  color: var(--ink);
+}
+
+.subscribe-email input,
+.subscribe-email textarea {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 10px 12px;
+  background: #fff;
+}
+
+.subscribe-steps {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.manage-panel {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.manage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--paper);
+}
+
+.admin-table th,
+.admin-table td {
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 14px;
+}
+
+.admin-table th {
+  background: #eef3ea;
+  color: var(--green);
+}
+
+.subscribe-bar {
+  display: none;
+}
+
+body:has(.subscribe-bar) {
+  padding-bottom: 0;
+}
+
 @media (max-width: 900px) {
+  .subscribe-template-grid,
+  .subscribe-layout,
+  .subscribe-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .subscribe-summary {
+    position: static;
+  }
+
+  .subscribe-bar {
+    display: flex;
+  }
+
+  body:has(.subscribe-bar) {
+    padding-bottom: 140px;
+  }
+
+  .subscribe-page {
+    padding-bottom: 88px;
+  }
+
   .shop-grid,
   .share-grid {
     grid-template-columns: 1fr;
