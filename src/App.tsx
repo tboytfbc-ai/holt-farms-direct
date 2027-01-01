@@ -43,7 +43,13 @@ export default function App({ page }: { page: SitePage }) {
   }, [quantities, cutPounds, handoff, freezerAddon]);
 
   useEffect(() => {
-    if (window.location.hash === "#order") scrollToOrder();
+    const hash = window.location.hash.replace(/^#/, "");
+    if (!hash) return;
+    if (hash === "order") {
+      scrollToOrder();
+      return;
+    }
+    document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [page]);
 
   const boxes = useMemo(() => catalog.products.filter((item) => item.kind === "box"), [catalog]);

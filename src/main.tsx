@@ -16,6 +16,14 @@ if (!root) {
 function applyLegacyRedirect() {
   const redirect = legacyHashRedirect(window.location.pathname, window.location.hash);
   if (!redirect) return false;
+  const target = new URL(redirect, window.location.origin);
+  const samePage = target.pathname === window.location.pathname;
+  if (samePage) {
+    if (target.hash !== window.location.hash) {
+      window.history.replaceState(null, "", `${target.pathname}${target.hash}`);
+    }
+    return false;
+  }
   window.location.replace(redirect);
   return true;
 }
