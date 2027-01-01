@@ -40,7 +40,7 @@ const CHOICES: Choice[] = [
 export function ChoiceCards() {
   return (
     <section className="choice-section" aria-labelledby="choice-heading">
-      <div className="section-head">
+      <div className="section-head choice-head">
         <span className="eyebrow">Shop</span>
         <h2 id="choice-heading">Choose how you want your beef.</h2>
       </div>

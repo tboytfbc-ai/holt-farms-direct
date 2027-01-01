@@ -51,23 +51,45 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     return json({ error: "The waitlist request could not be saved. Please try again or call us." }, 500);
   }
 
-  await sendRelay(env, {
+  const planLabel = valid.plan === "commitment" ? "12-month" : "Month-to-month";
+  const itemLines = cuts.map((cut) => `${cut.lb} lb ${cut.name}`);
+  const monthlyTotal = money(valid.monthlyCents);
+  const emailed = await sendRelay(env, {
     subject: "Holt Farms Monthly Box waitlist",
     waitlistId: id,
+    orderId: id,
+    paymentStatus: "waitlist",
     name: valid.name,
     email: valid.email,
     phone: valid.phone || "(none)",
-    plan: valid.plan === "commitment" ? "12-month" : "Month-to-month",
-    notes: valid.notes,
-    items: cuts.map((cut) => `${cut.lb} lb ${cut.name}`),
+    zip: "",
+    handoff: "pickup",
+    plan: planLabel,
+    package: "Monthly Box waitlist",
+    notes: [
+      valid.notes,
+      `Plan: ${planLabel}`,
+      `Weight: ${valid.weightLb} lb`,
+      `Monthly total: ${monthlyTotal}`,
+      "Billing is not live yet.",
+      itemLines.join(", "),
+    ]
+      .filter(Boolean)
+      .join("\n"),
+    items: itemLines,
     weightLb: valid.weightLb,
-    monthlyTotal: money(valid.monthlyCents),
+    monthlyTotal,
+    estimatedTotal: monthlyTotal,
+    checkoutDue: "$0.00",
+    balanceDue: monthlyTotal,
     billing: "not live yet",
+    stored: true,
   });
 
   return json({
     ok: true,
     id,
+    emailed,
     message: "You're on the list — we'll reach out before the first box",
   });
 };

@@ -123,7 +123,8 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     stored: Boolean(env.DB),
   };
 
-  await sendRelay(env, relayPayload);
+  const emailed = await sendRelay(env, relayPayload);
+  if (!emailed) console.error("Order notification was not accepted by the mail relay", orderId);
 
   if (!paymentsEnabled) {
     return json({
